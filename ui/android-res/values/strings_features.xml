@@ -18,10 +18,11 @@
     <string name="manage_patches">Manage data patches</string>
     <string name="patch_title">GAME PATCH MANAGER</string>
     <string name="patch_import">Import &amp; apply a patch ZIP</string>
+    <string name="patch_verify">Check patch integrity</string>
     <string name="patch_restore">Restore original game files</string>
     <string name="patch_restore_title">Restore original files?</string>
-    <string name="patch_restore_confirm">The files changed by the active patch pack will be restored from the backups made before installation. New files from the pack will be removed.</string>
-    <string name="patch_safety">Data-only patch packs are supported. Each file is checked against its SHA-256 and staged before installation. Original files are backed up and can be restored. Executables, libraries and default.xex are blocked. Only one patch pack can be active at a time; restore it before applying another.</string>
+    <string name="patch_restore_confirm">The files changed by the active patch pack will be restored from the backups made before installation. New files from the pack will be removed. Restore stops before changing anything if an installed patch file has been edited since installation.</string>
+    <string name="patch_safety">Data-only patch packs are supported. Each file is checked against its SHA-256 and staged before installation. Use Check patch integrity to detect changed or missing files. Restore backs up originals, but refuses to overwrite a patched file that has been edited since installation. Executables, libraries and default.xex are blocked. Only one patch pack can be active at a time; restore it before applying another.</string>
     <string name="patch_manifest_help">A ZIP must contain patch.json at its root and each declared payload file. Every file entry requires source, target and sha256.</string>
 
     <string name="section_open_source">Open-source credits</string>

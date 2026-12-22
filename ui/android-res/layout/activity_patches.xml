@@ -46,6 +46,14 @@
                 android:text="@string/patch_import" />
 
             <Button
+                android:id="@+id/patch_verify"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:enabled="false"
+                android:text="@string/patch_verify" />
+
+            <Button
                 android:id="@+id/patch_restore"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

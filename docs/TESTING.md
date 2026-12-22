@@ -8,7 +8,7 @@ The CI workflow checks out the pinned PES runtime and FusionHUD submodules, vali
 
 1. **Landscape:** verify launcher, settings, installer, file browser, driver manager, patch manager and gameplay all remain landscape through rotation, resume and activity navigation.
 2. **FusionHUD:** verify opt-in and opt-out, all six sizes, tap-to-cycle, drag, long-press lock, position/size persistence, stale FPS clearing and no duplicate built-in HUD.
-3. **Patch manager:** verify malformed ZIP rejection, unsupported file extension rejection, path traversal rejection, SHA mismatch rejection, duplicate target rejection, successful apply, backup creation, rollback, and rollback after an interrupted/failed application.
+3. **Patch manager:** verify malformed ZIP rejection, unsupported file extension rejection, path traversal rejection, SHA mismatch rejection, duplicate target rejection, successful apply, backup creation, integrity success, modified/missing-file reporting, restore refusal for a modified target before any file is changed, recovery of a missing target, rollback and rollback after an interrupted/failed application.
 4. **Existing app behavior:** verify game install and hash checks, driver manager, graphics settings, controller mapping, sound, saves, captures and logs are unchanged.
 5. **Frame generation:** compare the existing x2 option off/on for frame pacing, artifacts, input latency, GPU load, heat and battery. Do not infer displayed FPS from generated frames unless the presenter reports it directly.
 

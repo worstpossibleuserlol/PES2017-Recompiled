@@ -214,7 +214,7 @@ internal object PatchPackManager {
                         }
                     }
                 } catch (error: Throwable) {
-                    val rollback = restoreFromJournal(context, active, requireSameGameRoot = true)
+                    val rollback = restoreFromJournal(context, active, requireSameGameRoot = true, protectModifiedFiles = false)
                     if (rollback.ok) {
                         activeFile(context).delete()
                         backupRoot.deleteRecursively()
@@ -233,9 +233,57 @@ internal object PatchPackManager {
         }
     }
 
+    fun verifyActive(context: Context): Result {
+        val active = readActive(context) ?: return Result(false, "No active patch pack to verify.")
+        return try {
+            val gameRoot = File(Prefs(context).gameDirectory).canonicalFile
+            val savedRoot = File(active.getString("gameRoot")).canonicalFile
+            if (gameRoot.path != savedRoot.path) {
+                throw IllegalStateException("The currently selected game folder differs from the one patched.")
+            }
+            val files = active.getJSONArray("files")
+            val modified = ArrayList<String>()
+            val missing = ArrayList<String>()
+            var verified = 0
+            for (index in 0 until files.length()) {
+                val item = files.getJSONObject(index)
+                val relative = safeRelative(item.getString("target"))
+                validateAssetTarget(relative)
+                val target = File(gameRoot, relative).canonicalFile
+                val rootPrefix = gameRoot.path.trimEnd(File.separatorChar) + File.separator
+                if (!target.path.startsWith(rootPrefix)) {
+                    throw IllegalStateException("Unsafe integrity-check target: $relative")
+                }
+                val expectedHash = item.optString("sha256").lowercase()
+                if (!expectedHash.matches(Regex("[0-9a-f]{64}"))) {
+                    throw IllegalStateException("Invalid patch journal hash for $relative.")
+                }
+                when {
+                    !target.exists() -> missing += relative
+                    !target.isFile || sha256(target) != expectedHash -> modified += relative
+                    else -> verified++
+                }
+            }
+            if (modified.isEmpty() && missing.isEmpty()) {
+                Result(true, "Integrity OK: " + verified + " patched files match their recorded SHA-256.")
+            } else {
+                val findings = ArrayList<String>()
+                if (modified.isNotEmpty()) findings += "modified: " + modified.take(3).joinToString(", ")
+                if (missing.isNotEmpty()) findings += "missing: " + missing.take(3).joinToString(", ")
+                Result(
+                    false,
+                    "Integrity check found " + findings.joinToString("; ") +
+                        ". Restore will not overwrite modified files; missing files can be recovered from backups."
+                )
+            }
+        } catch (error: Throwable) {
+            Result(false, error.message ?: "Patch integrity check failed.")
+        }
+    }
+
     fun restore(context: Context): Result {
         val active = readActive(context) ?: return Result(false, "No active patch pack to restore.")
-        val result = restoreFromJournal(context, active, requireSameGameRoot = true)
+        val result = restoreFromJournal(context, active, requireSameGameRoot = true, protectModifiedFiles = true)
         if (result.ok) {
             activeFile(context).delete()
             val backupName = active.optString("backupDir")
@@ -244,7 +292,12 @@ internal object PatchPackManager {
         return result
     }
 
-    private fun restoreFromJournal(context: Context, active: JSONObject, requireSameGameRoot: Boolean): Result {
+    private fun restoreFromJournal(
+        context: Context,
+        active: JSONObject,
+        requireSameGameRoot: Boolean,
+        protectModifiedFiles: Boolean,
+    ): Result {
         return try {
             val gameRoot = File(Prefs(context).gameDirectory).canonicalFile
             val savedRoot = File(active.getString("gameRoot")).canonicalFile
@@ -263,6 +316,17 @@ internal object PatchPackManager {
                 val target = File(gameRoot, relative).canonicalFile
                 val rootPrefix = gameRoot.path.trimEnd(File.separatorChar) + File.separator
                 if (!target.path.startsWith(rootPrefix)) throw IllegalStateException("Unsafe restore target: $relative")
+                if (protectModifiedFiles && target.exists()) {
+                    val expectedPatchHash = item.optString("sha256").lowercase()
+                    if (!target.isFile || !expectedPatchHash.matches(Regex("[0-9a-f]{64}")) ||
+                        sha256(target) != expectedPatchHash
+                    ) {
+                        throw IllegalStateException(
+                            "Restore blocked: " + relative +
+                                " has changed since patch installation. Back up the edited file and move it out of the game folder, then retry."
+                        )
+                    }
+                }
                 val existed = item.getBoolean("existed")
                 val backup = if (existed) File(backupRoot, relative).canonicalFile else null
                 if (backup != null && (!backup.path.startsWith(backupRoot.path + File.separator) || !backup.isFile)) {

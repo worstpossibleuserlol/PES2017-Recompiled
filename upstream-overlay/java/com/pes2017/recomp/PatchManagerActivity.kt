@@ -13,6 +13,7 @@ import kotlin.concurrent.thread
 class PatchManagerActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private lateinit var importButton: Button
+    private lateinit var verifyButton: Button
     private lateinit var restoreButton: Button
 
     private val openPatch = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -25,10 +26,12 @@ class PatchManagerActivity : AppCompatActivity() {
         findViewById<android.view.View>(R.id.back_button).setOnClickListener { finish() }
         status = findViewById(R.id.patch_status)
         importButton = findViewById(R.id.patch_import)
+        verifyButton = findViewById(R.id.patch_verify)
         restoreButton = findViewById(R.id.patch_restore)
         importButton.setOnClickListener {
             openPatch.launch(arrayOf("application/zip", "application/octet-stream"))
         }
+        verifyButton.setOnClickListener { verifyPatch() }
         restoreButton.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle(R.string.patch_restore_title)
@@ -42,6 +45,7 @@ class PatchManagerActivity : AppCompatActivity() {
 
     private fun refreshState(message: String? = null) {
         status.text = message ?: PatchPackManager.status(this)
+        verifyButton.isEnabled = getSharedActiveState()
         restoreButton.isEnabled = getSharedActiveState()
     }
 
@@ -61,6 +65,18 @@ class PatchManagerActivity : AppCompatActivity() {
         }
     }
 
+    private fun verifyPatch() {
+        setBusy(true)
+        thread(name = "pes-patch-verify") {
+            val result = PatchPackManager.verifyActive(this)
+            runOnUiThread {
+                setBusy(false)
+                refreshState(result.message)
+                Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun restorePatch() {
         setBusy(true)
         thread(name = "pes-patch-restore") {
@@ -76,6 +92,7 @@ class PatchManagerActivity : AppCompatActivity() {
 
     private fun setBusy(busy: Boolean) {
         importButton.isEnabled = !busy
+        verifyButton.isEnabled = !busy && getSharedActiveState()
         restoreButton.isEnabled = !busy && getSharedActiveState()
     }
 }
