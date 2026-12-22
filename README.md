@@ -2,16 +2,13 @@
 
 A research and engineering project investigating a genuine native Android ARM64 recompilation/port of PES 2017.
 
-> **Status: pinned upstream integration + UI overlay.** The repository now pins the existing PES 2017 Android recompile as a Git submodule and includes a custom native Android resource overlay. It is not yet a verified APK or a device-tested build.
+> **Status: pinned upstream source + integrated matchday UI overlay.** The Android UI resources are automatically applied to the checked-out Android app during the repository's UI integration workflow. This is not yet a verified release APK or a device-tested build.
 
 ## Visual direction
 
-The app launcher is being shaped as a football-game matchday screen: dark stadium navy, pitch-green details, broadcast red for the selected action, warm-gold menu cursor, condensed sports typography, stadium floodlights and original football artwork. It is intentionally not an AI-style dashboard. See [docs/UI_DESIGN.md](docs/UI_DESIGN.md).
+The launcher is a football-game matchday screen: stadium navy, pitch-green details, broadcast red for the selected action, warm-gold accents, condensed sports typography, and original stadium/player/ball artwork. It is intentionally not an AI-style dashboard. See [docs/UI_DESIGN.md](docs/UI_DESIGN.md).
 
-The overlay preserves the upstream activity's view IDs and event wiring. It provides separate landscape and portrait layouts and can be applied to the pinned Android source with:
-
-    git submodule update --init --recursive
-    ./tools/apply-ui-overlay.sh
+The overlay preserves the upstream launcher view IDs and existing Kotlin event wiring. The repository workflow checks out the pinned submodule, applies the UI resources directly to its Android app source, and compiles the Android launcher/resources. No manual overlay step is required for that workflow. For local development, the same integration script is available at `./tools/apply-ui-overlay.sh`.
 
 ## Engineering rules
 
@@ -24,18 +21,19 @@ The overlay preserves the upstream activity's view IDs and event wiring. It prov
 
 ## Initial target
 
-Android ARM64 is the intended deployment platform. The existing upstream implementation targets the Xbox 360 Europe release of PES 2017 (default.xex). That exact input constraint is documented in [docs/EXISTING_IMPLEMENTATION_AUDIT.md](docs/EXISTING_IMPLEMENTATION_AUDIT.md); other editions or platform releases must not be assumed compatible.
+Android ARM64 is the intended deployment platform. The pinned upstream implementation targets the Xbox 360 Europe release of PES 2017 (`default.xex`). That exact input constraint is documented in [docs/EXISTING_IMPLEMENTATION_AUDIT.md](docs/EXISTING_IMPLEMENTATION_AUDIT.md); other editions or platform releases must not be assumed compatible.
 
 ## Upstream implementation
 
-The PES-specific source project is [dzakyraf/pes2017-recomp](https://github.com/dzakyraf/pes2017-recomp). It uses a XenonRecomp → C++ → Android NDK pipeline. The upstream repository is pinned as a Git submodule at vendor/pes2017-recomp (commit 8dd109b38f875774275e259550d066cefd618da0), not forked or copied into this repository. Its own license and third-party notices remain authoritative.
+The PES-specific source project is [dzakyraf/pes2017-recomp](https://github.com/dzakyraf/pes2017-recomp). It uses a XenonRecomp → C++ → Android NDK pipeline. The upstream repository is pinned as a Git submodule at `vendor/pes2017-recomp` (commit `8dd109b38f875774275e259550d066cefd618da0`), not forked or copied into this repository. Its license and third-party notices remain authoritative.
 
 See:
-- [docs/EXISTING_IMPLEMENTATION_AUDIT.md](docs/EXISTING_IMPLEMENTATION_AUDIT.md) — reported upstream progress, game edition, licensing and known limits.
+- [docs/EXISTING_IMPLEMENTATION_AUDIT.md](docs/EXISTING_IMPLEMENTATION_AUDIT.md) — upstream progress, game edition, licensing and known limits.
 - [docs/UPSTREAM_SOURCE_AUDIT.md](docs/UPSTREAM_SOURCE_AUDIT.md) — renderer, Vulkan, Mali and frame-generation review.
 - [docs/UPSTREAM_BUILD_AUDIT.md](docs/UPSTREAM_BUILD_AUDIT.md) — toolchain, dependencies, license and reproducibility review.
 - [docs/ANDROID_OPTIMIZATION_PLAN.md](docs/ANDROID_OPTIMIZATION_PLAN.md) — staged performance/stability plan.
 - [docs/UPSTREAM_RESOURCES.md](docs/UPSTREAM_RESOURCES.md) — related Xbox 360 and Android reference projects.
+- [docs/UI_DESIGN.md](docs/UI_DESIGN.md) — matchday UI direction and integration details.
 
 ## Android optimization
 
@@ -43,29 +41,28 @@ The optimization plan covers repeatable profiling, graphics scaling, Mali Vulkan
 
 ## Planned work
 
-1. Apply the UI resource overlay to the pinned source and compile the Android app.
-2. Reproduce the clean ARM64 native build with the exact supported game input.
-3. Validate startup, install flow, menu navigation, graphics, audio, input and saves on a real device.
-4. Establish repeatable performance baselines, then implement and measure optimizations.
-5. Track upstream issues and contribute fixes where appropriate.
-6. Document any remaining compatibility gaps and build limitations.
+1. Reproduce the clean ARM64 native build with the exact supported game input.
+2. Validate startup, install flow, menu navigation, graphics, audio, input and saves on a real device.
+3. Establish repeatable performance baselines, then implement and measure optimizations.
+4. Track upstream issues and contribute fixes where appropriate.
+5. Document any remaining compatibility gaps and build limitations.
 
 ## Repository layout
 
-- vendor/pes2017-recomp/ — pinned upstream Git submodule; initialized by git clone --recurse-submodules.
-- ui/android-res/ — Android resource overrides for the matchday launcher UI.
-- tools/apply-ui-overlay.sh — copies the overlay into the upstream Android app module.
-- docs/UI_DESIGN.md — visual direction, resource integration and verification status.
-- docs/TECHNICAL_STATUS.md — current evidence and open go/no-go gates.
-- docs/ARCHITECTURE.md — architecture decision record.
-- docs/TESTING.md — validation strategy.
-- docs/UPSTREAM_RESOURCES.md — external projects and integration assessment.
-- docs/EXISTING_IMPLEMENTATION_AUDIT.md — audit of the existing PES-specific Android recompilation project.
-- docs/UPSTREAM_SOURCE_AUDIT.md — source-level review of Vulkan, Mali, Android driver and frame generation.
-- docs/UPSTREAM_BUILD_AUDIT.md — upstream toolchain, dependency, licensing and release reproducibility review.
-- docs/ANDROID_OPTIMIZATION_PLAN.md — staged Android performance and stability plan.
-- third_party/README.md — dependency and licensing policy.
+- `vendor/pes2017-recomp/` — pinned upstream Git submodule; checked out recursively by CI.
+- `ui/android-res/` — Android resource overrides for the PES 2017 matchday launcher.
+- `tools/apply-ui-overlay.sh` — validates the upstream launcher contract, applies the UI into the app resources and verifies copied files.
+- `.github/workflows/android-ui-integration.yml` — automatically applies the overlay and compiles Android resources/Kotlin on relevant pushes and pull requests.
+- `docs/UI_DESIGN.md` — visual direction, resource integration and verification status.
+- `docs/TECHNICAL_STATUS.md` — current evidence and open go/no-go gates.
+- `docs/ARCHITECTURE.md` — architecture decision record.
+- `docs/TESTING.md` — validation strategy.
+- `docs/UPSTREAM_RESOURCES.md` — external projects and integration assessment.
+- `docs/EXISTING_IMPLEMENTATION_AUDIT.md` — audit of the existing PES-specific Android recompilation project.
+- `docs/UPSTREAM_SOURCE_AUDIT.md` — source-level review of Vulkan, Mali, Android driver and frame generation.
+- `docs/UPSTREAM_BUILD_AUDIT.md` — upstream toolchain, dependency, licensing and release reproducibility review.
+- `docs/ANDROID_OPTIMIZATION_PLAN.md` — staged Android performance and stability plan.
 
 ## Verification
 
-This commit adds a resource overlay and pins the upstream source revision. It does not claim that Gradle compilation, APK packaging, native recompilation, or gameplay testing has succeeded. No proprietary game executable, game assets, or APK is committed.
+The Android UI integration workflow verifies that the pinned app still exposes the required menu IDs, strings and style, applies all overlay resources, and compiles the launcher Kotlin/resource pipeline. That check does not compile the native runtime, package a signed APK, or test rendering/gameplay on a phone. No proprietary game executable or game assets are committed.
