@@ -216,8 +216,63 @@
                     android:layout_width="58dp"
                     android:layout_height="3dp"
                     android:layout_marginTop="2dp"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="8dp"
                     android:background="@color/pitch_red" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_home_tag"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:text="NATIVE ARM64"
+                        android:textColor="@color/pitch_gold"
+                        android:textSize="8sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-condensed"
+                        android:letterSpacing="0.08" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/bg_home_tag"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:text="VULKAN"
+                        android:textColor="@color/pitch_text"
+                        android:textSize="8sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-condensed"
+                        android:letterSpacing="0.08" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/bg_home_tag"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:text="OPTICAL-FLOW X2"
+                        android:textColor="@color/pitch_muted"
+                        android:textSize="8sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-condensed"
+                        android:letterSpacing="0.05" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
