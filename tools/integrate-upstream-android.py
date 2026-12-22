@@ -269,6 +269,26 @@ def main() -> None:
     )
 
 
+    replace_once(
+        settings_layout,
+        '                        android:text="@string/manage_patches" />',
+        '''                        android:text="@string/manage_patches" />
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/section_open_source" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autoLink="web"
+                        android:text="@string/third_party_credits" />''',
+        "in-app third-party credits",
+    )
+
     # Add FusionHUD's toggle and layout picker next to the existing lightweight HUD levels.
     fusion_hud_anchor = '''                </LinearLayout>
 
