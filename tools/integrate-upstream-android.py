@@ -191,6 +191,95 @@ def main() -> None:
         "FusionHUD preference keys",
     )
 
+
+    # Make the touch overlay default to the Xbox 360 button legends on a new install.
+    replace_once(
+        prefs,
+        '        get() = store.getString(KEY_BUTTON_STYLE, STYLE_PLAYSTATION) != STYLE_XBOX',
+        '        get() = store.getString(KEY_BUTTON_STYLE, STYLE_XBOX) != STYLE_XBOX',
+        "Xbox 360 default button legends",
+    )
+    replace_once(
+        prefs,
+        '        set(value) = store.edit().putString(KEY_BUTTON_STYLE, if (value) STYLE_PLAYSTATION else STYLE_XBOX).apply()',
+        '''        set(value) = store.edit().putString(KEY_BUTTON_STYLE, if (value) STYLE_PLAYSTATION else STYLE_XBOX).apply()
+
+    /** Put the in-game app settings button on the left; the right is the default. */
+    var gameMenuOnLeft: Boolean
+        get() = store.getBoolean(KEY_GAME_MENU_LEFT, false)
+        set(value) = store.edit().putBoolean(KEY_GAME_MENU_LEFT, value).apply()''',
+        "game menu button side preference",
+    )
+    replace_once(
+        prefs,
+        '        private const val KEY_BUTTON_STYLE = "buttonStyle"',
+        '        private const val KEY_BUTTON_STYLE = "buttonStyle"\n        private const val KEY_GAME_MENU_LEFT = "gameMenuOnLeft"',
+        "game menu button side preference key",
+    )
+
+
+    replace_once(
+        prefs,
+        'import android.content.Context',
+        'import android.content.Context\nimport android.os.Bundle',
+        "cross-process preference snapshot import",
+    )
+    replace_once(
+        prefs,
+        '        set(value) = store.edit().putBoolean(KEY_GAME_MENU_LEFT, value).apply()',
+        '''        set(value) = store.edit().putBoolean(KEY_GAME_MENU_LEFT, value).apply()
+
+    /** Opens the app-level pause panel when START is pressed on a physical gamepad. */
+    var gamepadPauseEnabled: Boolean
+        get() = store.getBoolean(KEY_GAMEPAD_PAUSE, true)
+        set(value) = store.edit().putBoolean(KEY_GAMEPAD_PAUSE, value).apply()''',
+        "gamepad START pause preference",
+    )
+    replace_once(
+        prefs,
+        '        private const val KEY_GAME_MENU_LEFT = "gameMenuOnLeft"',
+        '        private const val KEY_GAME_MENU_LEFT = "gameMenuOnLeft"\n        private const val KEY_GAMEPAD_PAUSE = "gamepadPauseEnabled"\n        const val EXTRA_ACTIVITY_SNAPSHOT = "pes17.activity_snapshot"',
+        "gamepad pause and snapshot preference keys",
+    )
+    replace_once(
+        prefs,
+        '    companion object {',
+        '''    /** Export exact preferences to another Android process through an Intent Bundle. */
+    fun exportSnapshot(): Bundle {
+        val bundle = Bundle()
+        store.all.forEach { (key, value) ->
+            when (value) {
+                is String -> bundle.putString(key, value)
+                is Boolean -> bundle.putBoolean(key, value)
+                is Int -> bundle.putInt(key, value)
+                is Long -> bundle.putLong(key, value)
+                is Float -> bundle.putFloat(key, value)
+                is Set<*> -> bundle.putStringArrayList(key, ArrayList(value.filterIsInstance<String>()))
+            }
+        }
+        return bundle
+    }
+
+    /** Refresh this process's SharedPreferences cache from an in-app handoff. */
+    fun importSnapshot(bundle: Bundle) {
+        val editor = store.edit().clear()
+        bundle.keySet().forEach { key ->
+            when (val value = bundle.get(key)) {
+                is String -> editor.putString(key, value)
+                is Boolean -> editor.putBoolean(key, value)
+                is Int -> editor.putInt(key, value)
+                is Long -> editor.putLong(key, value)
+                is Float -> editor.putFloat(key, value)
+                is ArrayList<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+            }
+        }
+        editor.apply()
+    }
+
+    companion object {''',
+        "cross-process preference snapshot methods",
+    )
+
     # Add the six library layouts to Performance settings. The library's view can also cycle sizes in-game.
     settings_activity = source / "SettingsActivity.kt"
     settings_text = settings_activity.read_text(encoding="utf-8")
@@ -651,9 +740,373 @@ def main() -> None:
         "pause menu live frame generation and diagnostics",
     )
 
+
+    # The launcher stays underneath a game run. These return intents keep auto-launch
+    # from immediately reopening the game when the player explicitly asks for Main Menu
+    # or asks for the save manager (which must run after the game process has stopped).
+    main_activity = source / "MainActivity.kt"
+    replace_once(
+        main_activity,
+        '    private var hasAutoLaunched = false',
+        '    private var hasAutoLaunched = false\n    private var pendingSettingsTab: Int? = null',
+        "launcher return state",
+    )
+    replace_once(
+        main_activity,
+        '        prefs = Prefs(this)\n        relaunchRequested = QuickGraphics.takeRelaunch(intent, prefs)',
+        '''        prefs = Prefs(this)
+        hasAutoLaunched = intent.getBooleanExtra(EXTRA_RETURN_TO_MENU, false)
+        intent.removeExtra(EXTRA_RETURN_TO_MENU)
+        pendingSettingsTab = intent.getIntExtra(EXTRA_OPEN_SETTINGS_TAB, -1).takeIf {
+            it in SettingsActivity.TAB_GRAPHICS..SettingsActivity.TAB_FILES
+        }
+        if (pendingSettingsTab != null) hasAutoLaunched = true
+        relaunchRequested = QuickGraphics.takeRelaunch(intent, prefs)''',
+        "launcher cold-start return intents",
+    )
+    replace_once(
+        main_activity,
+        '''        super.onNewIntent(intent)
+        setIntent(intent)
+        if (QuickGraphics.takeRelaunch(intent, prefs)) relaunchRequested = true''',
+        '''        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_RETURN_TO_MENU, false)) {
+            hasAutoLaunched = true
+            intent.removeExtra(EXTRA_RETURN_TO_MENU)
+        }
+        pendingSettingsTab = intent.getIntExtra(EXTRA_OPEN_SETTINGS_TAB, -1).takeIf {
+            it in SettingsActivity.TAB_GRAPHICS..SettingsActivity.TAB_FILES
+        } ?: pendingSettingsTab
+        if (pendingSettingsTab != null) hasAutoLaunched = true
+        intent.removeExtra(EXTRA_OPEN_SETTINGS_TAB)
+        if (QuickGraphics.takeRelaunch(intent, prefs)) relaunchRequested = true''',
+        "launcher new-intent return routing",
+    )
+    replace_once(
+        main_activity,
+        '''        resumePendingFolder()
+        refresh()
+        pendingUpdateUrl?.let { url ->''',
+        '''        resumePendingFolder()
+        refresh()
+        pendingSettingsTab?.let { tab ->
+            pendingSettingsTab = null
+            launchSettingsAfterGameStops(tab)
+        }
+        pendingUpdateUrl?.let { url ->''',
+        "launcher save-manager routing",
+    )
+    replace_once(
+        main_activity,
+        '    private fun startGame() {',
+        '''    private fun launchSettingsAfterGameStops(tab: Int, attempt: Int = 0) {
+        val manager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val gameProcess = packageName + ":game"
+        val alive = manager.runningAppProcesses?.any { it.processName == gameProcess } == true
+        if (alive && attempt < 50) {
+            window.decorView.postDelayed({ launchSettingsAfterGameStops(tab, attempt + 1) }, 100)
+            return
+        }
+        startActivity(
+            Intent(this, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_TAB, tab)
+        )
+    }
+
+    private fun startGame() {''',
+        "wait for game process before opening save manager",
+    )
+    replace_once(
+        main_activity,
+        '''    companion object {
+        // Where this port publishes releases; the check reads the latest one.''',
+        '''    companion object {
+        const val EXTRA_RETURN_TO_MENU = "pes17.return_to_menu"
+        const val EXTRA_OPEN_SETTINGS_TAB = "pes17.open_settings_tab"
+
+        // Where this port publishes releases; the check reads the latest one.''',
+        "launcher return intent contract",
+    )
+
+
+    # Session panel: pause the native runtime without invoking PES's own match-pause UI.
+    replace_once(
+        game_activity,
+        '    private var editPanel: ControlEditPanel? = null',
+        '    private var editPanel: ControlEditPanel? = null\n    private var sessionPanel: GameSessionPanel? = null',
+        "session panel state",
+    )
+    replace_once(
+        game_activity,
+        '''            override fun handleOnBackPressed() {
+                if (overlay.editing) endEditing(save = true) else showMenu()
+            }''',
+        '''            override fun handleOnBackPressed() {
+                when {
+                    overlay.editing -> endEditing(save = true)
+                    sessionPanel != null -> hideSessionPanel()
+                    else -> showMenu()
+                }
+            }''',
+        "back button dismisses app pause panel",
+    )
+    replace_once(
+        game_activity,
+        '''        menuButton = android.widget.ImageButton(this).apply {
+            setImageResource(R.drawable.ic_menu_hamburger)
+            setBackgroundColor(Color.argb(140, 60, 60, 60))
+            scaleType = android.widget.ImageView.ScaleType.CENTER
+            alpha = 0.55f
+            contentDescription = getString(R.string.menu)
+            setOnClickListener { showMenu() }
+        }
+        root.addView(
+            menuButton,
+            FrameLayout.LayoutParams(pad(38), pad(34), Gravity.TOP or Gravity.END)
+                .apply { topMargin = pad(6); marginEnd = pad(6) }
+        )''',
+        '''        menuButton = TextView(this).apply {
+            text = "⚙"
+            textSize = 24f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(Color.argb(225, 16, 28, 44))
+                cornerRadius = pad(10).toFloat()
+                setStroke(pad(1), Color.argb(220, 217, 35, 59))
+            }
+            elevation = pad(4).toFloat()
+            isClickable = true
+            isFocusable = true
+            contentDescription = "Game settings and menu"
+            setOnClickListener { showMenu() }
+        }
+        root.addView(
+            menuButton,
+            FrameLayout.LayoutParams(pad(48), pad(44), Gravity.TOP or Gravity.END)
+                .apply { topMargin = pad(6); marginEnd = pad(6) }
+        )
+        applyMenuButtonPosition()''',
+        "medium settings gear button",
+    )
+    replace_once(
+        game_activity,
+        '''        if (!started) return
+        NativeBridge.nativeSetPaused(false)
+        setGameState(playing = true)''',
+        '''        if (!started) return
+        if (sessionPanel != null) {
+            sessionPanel?.syncFromPrefs()
+            overlay.playStation = prefs.playStationButtons
+            overlay.visibility = if (prefs.touchControls) View.VISIBLE else View.GONE
+            pads.setEnabled(prefs.gamepadEnabled)
+            pads.refreshDevices()
+            hudContainer.visibility = if (prefs.showStats) View.VISIBLE else View.GONE
+            applyMenuButtonPosition()
+            applyDeveloperTools()
+            NativeBridge.nativeSetPaused(true)
+            setGameState(playing = false)
+            overlay.releaseEverything()
+            handler.removeCallbacks(statsTick)
+            return
+        }
+        NativeBridge.nativeSetPaused(false)
+        setGameState(playing = true)''',
+        "keep renderer paused while returning from settings",
+    )
+    replace_once(
+        game_activity,
+        '''        if (started && !overlay.editing && pads.onKey(event)) {''',
+        '''        if (started && sessionPanel == null && !overlay.editing && pads.onKey(event)) {''',
+        "prevent controller input passing through app pause panel",
+    )
+    replace_once(
+        game_activity,
+        '''        if (started && !overlay.editing && pads.onMotion(event)) return true''',
+        '''        if (started && sessionPanel == null && !overlay.editing && pads.onMotion(event)) return true''',
+        "prevent joystick input passing through app pause panel",
+    )
+    session_methods = '''    // ---- app-level pause panel -------------------------------------------------------
+
+    private fun showSessionPanel() {
+        if (sessionPanel != null) return
+        NativeBridge.nativeSetPaused(true)
+        setGameState(playing = false)
+        overlay.releaseEverything()
+        handler.removeCallbacks(statsTick)
+        val panel = GameSessionPanel(
+            context = this,
+            prefs = prefs,
+            gameDetails = { sessionGameDetails() },
+            controllerDetails = { sessionControllerDetails() },
+            onResumeGame = { hideSessionPanel() },
+            onMainMenu = { returnToMainMenu() },
+            onExitApp = { quit() },
+            onSaveRestart = { saveAndRestart(it) },
+            onOpenSettings = { openFullSettings(it) },
+            onOpenSaveManager = { openSaveManager() },
+            onOpenDrivers = { startActivity(Intent(this, DriverActivity::class.java)) },
+            onOpenControls = { startActivity(Intent(this, ControlsEditorActivity::class.java)) },
+            onDiagnostics = { GameDiagnostics.share(this, prefs) },
+            onMenuPositionChanged = {
+                prefs.gameMenuOnLeft = it
+                applyMenuButtonPosition()
+            },
+        )
+        sessionPanel = panel
+        root.addView(
+            panel,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        panel.bringToFront()
+        panel.requestFocus()
+    }
+
+    private fun hideSessionPanel() {
+        if (sessionPanel == null) return
+        root.removeView(sessionPanel)
+        sessionPanel = null
+        touchHiddenByPad = false
+        overlay.visibility = if (prefs.touchControls) View.VISIBLE else View.GONE
+        overlay.playStation = prefs.playStationButtons
+        hudContainer.visibility = if (prefs.showStats) View.VISIBLE else View.GONE
+        pads.setEnabled(prefs.gamepadEnabled)
+        pads.refreshDevices()
+        applyMenuButtonPosition()
+        applyDeveloperTools()
+        NativeBridge.nativeSetPaused(false)
+        setGameState(playing = true)
+        NativeBridge.nativeRestoreMemory()
+        goFullscreen()
+        handler.post(statsTick)
+    }
+
+    private fun applyMenuButtonPosition() {
+        if (!::menuButton.isInitialized) return
+        val params = menuButton.layoutParams as? FrameLayout.LayoutParams ?: return
+        params.gravity = Gravity.TOP or (if (prefs.gameMenuOnLeft) Gravity.START else Gravity.END)
+        params.topMargin = pad(6)
+        params.marginStart = if (prefs.gameMenuOnLeft) pad(6) else 0
+        params.marginEnd = if (prefs.gameMenuOnLeft) 0 else pad(6)
+        menuButton.layoutParams = params
+    }
+
+    private fun openFullSettings(tab: Int) {
+        startActivity(
+            Intent(this, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_TAB, tab)
+        )
+    }
+
+    /** Save restore is destructive to the live saves folder, so end the game process first. */
+    private fun openSaveManager() {
+        overlay.layout.save(this)
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_OPEN_SETTINGS_TAB, SettingsActivity.TAB_FILES)
+        )
+        finish()
+    }
+
+    private fun returnToMainMenu() {
+        overlay.layout.save(this)
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_RETURN_TO_MENU, true)
+        )
+        finish()
+    }
+
+    private fun saveAndRestart(draft: GameSessionSettingsDraft) {
+        prefs.frameGeneration = draft.frameGeneration
+        prefs.prefer60Hz = draft.prefer60Hz
+        prefs.audioEnabled = draft.audioEnabled
+        prefs.showStats = draft.showStats
+        prefs.touchControls = draft.touchControls
+        prefs.gamepadEnabled = draft.gamepadEnabled
+        prefs.vibration = draft.vibration
+        prefs.gamepadPauseEnabled = draft.gamepadPauseEnabled
+        prefs.playStationButtons = !draft.xbox360Style
+        overlay.layout.save(this)
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(QuickGraphics.EXTRA_RELAUNCH, true)
+        )
+        finish()
+    }
+
+    private fun sessionControllerDetails(): String {
+        val devices = android.view.InputDevice.getDeviceIds().mapNotNull { id ->
+            val device = android.view.InputDevice.getDevice(id) ?: return@mapNotNull null
+            val sources = device.sources
+            val gamepad = sources and android.view.InputDevice.SOURCE_GAMEPAD == android.view.InputDevice.SOURCE_GAMEPAD
+            val joystick = sources and android.view.InputDevice.SOURCE_JOYSTICK == android.view.InputDevice.SOURCE_JOYSTICK
+            if (!device.isVirtual && (gamepad || joystick)) device.name else null
+        }.distinct()
+        return if (devices.isEmpty()) {
+            "No physical controller detected. Connect an Xbox 360-compatible Bluetooth or USB gamepad."
+        } else {
+            devices.joinToString("\\n")
+        }
+    }
+
+    private fun sessionGameDetails(): String = buildString {
+        append("TITLE       PES 2017\\n")
+        append("PLATFORM    Xbox 360 recompilation / Android ARM64\\n")
+        append("DEVICE      ")
+        append(Build.MANUFACTURER)
+        append(" ")
+        append(Build.MODEL)
+        append("\\nANDROID     ")
+        append(Build.VERSION.RELEASE)
+        append(" (API ")
+        append(Build.VERSION.SDK_INT)
+        append(")\\n")
+        append("GAME PATH   ")
+        append(prefs.gameDirectory.ifEmpty { "Not installed" })
+        append("\\nBUTTONS     ")
+        append(if (prefs.playStationButtons) "PlayStation legends" else "Xbox 360 legends")
+        append("\\nFRAME GEN   ")
+        append(if (prefs.frameGeneration) "Optical-flow x2 enabled" else "Off")
+        append("\\nRENDERER    ")
+        append(runCatching { NativeBridge.nativeRendererInfo() }.getOrDefault("Unavailable"))
+        append("\\nENGINE\\n")
+        append(runCatching { NativeBridge.nativeEngineReport() }.getOrDefault("Not available").take(2400))
+    }
+
+    private fun showMenu() {
+        showSessionPanel()
+    }
+
+'''
+    replace_once(
+        game_activity,
+        '    // ---- the pause menu ----------------------------------------------------------',
+        session_methods + '    // ---- the pause menu ----------------------------------------------------------',
+        "app-level pause panel and launcher actions",
+    )
+    # Replace the legacy PES-pause AlertDialog with the separate app panel. The
+    # panel pauses NativeBridge directly, not the title's own in-game pause menu.
+    game_text = game_activity.read_text(encoding="utf-8")
+    menu_start = game_text.find("    private fun showMenu() {")
+    menu_end = game_text.find("    /** A physical pad took over:", menu_start)
+    if menu_start < 0 or menu_end < 0:
+        fail("session panel: could not locate the legacy pause-menu function")
+    new_menu = "    private fun showMenu() {\n        showSessionPanel()\n    }\n\n"
+    if game_text[menu_start:menu_end] != new_menu:
+        game_text = game_text[:menu_start] + new_menu + game_text[menu_end:]
+        game_activity.write_text(game_text, encoding="utf-8")
+
     # Copy repository-owned feature sources into the pinned Android app tree.
     overlay_source = root / "upstream-overlay" / "java" / "com" / "pes2017" / "recomp"
-    for name in ("PatchPackManager.kt", "PatchManagerActivity.kt", "GraphicsProfileStore.kt", "FrameGenerationControl.kt", "GameDiagnostics.kt"):
+    for name in ("PatchPackManager.kt", "PatchManagerActivity.kt", "GraphicsProfileStore.kt", "FrameGenerationControl.kt", "GameDiagnostics.kt", "GameSessionPanel.kt"):
         origin = overlay_source / name
         if not origin.is_file():
             fail(f"missing feature source: {origin}")
@@ -661,6 +1114,217 @@ def main() -> None:
         shutil.copy2(origin, destination)
         if destination.read_bytes() != origin.read_bytes():
             fail(f"copy verification failed for {name}")
+
+
+    # Utility screens run in the launcher process. Return a complete preference
+    # snapshot so the paused :game process never relies on cross-process caches.
+    replace_once(
+        settings_activity,
+        '    override fun onResume() {',
+        '''    override fun finish() {
+        if (::prefs.isInitialized) {
+            setResult(android.app.Activity.RESULT_OK, Intent().putExtra(Prefs.EXTRA_ACTIVITY_SNAPSHOT, prefs.exportSnapshot()))
+        }
+        super.finish()
+    }
+
+    override fun onResume() {''',
+        "settings result snapshot",
+    )
+    driver_activity = source / "DriverActivity.kt"
+    replace_once(
+        driver_activity,
+        '    private fun refresh() {',
+        '''    override fun finish() {
+        if (::prefs.isInitialized) {
+            setResult(Activity.RESULT_OK, Intent().putExtra(Prefs.EXTRA_ACTIVITY_SNAPSHOT, prefs.exportSnapshot()))
+        }
+        super.finish()
+    }
+
+    private fun refresh() {''',
+        "driver result snapshot",
+    )
+    controls_activity = source / "ControlsEditorActivity.kt"
+    replace_once(
+        controls_activity,
+        'package com.pes2017.recomp\n\n',
+        'package com.pes2017.recomp\n\nimport android.content.Intent\n',
+        "controls editor settings-result Intent import",
+    )
+    replace_once(
+        controls_activity,
+        '    private lateinit var overlay: TouchOverlayView',
+        '    private lateinit var prefs: Prefs\n    private lateinit var overlay: TouchOverlayView',
+        "controls editor preference state",
+    )
+    replace_once(
+        controls_activity,
+        '        val prefs = Prefs(this)',
+        '        prefs = Prefs(this)',
+        "controls editor shared preference state",
+    )
+    replace_once(
+        controls_activity,
+        '    override fun onResume() {',
+        '''    override fun finish() {
+        if (::prefs.isInitialized) {
+            setResult(android.app.Activity.RESULT_OK, Intent().putExtra(Prefs.EXTRA_ACTIVITY_SNAPSHOT, prefs.exportSnapshot()))
+        }
+        super.finish()
+    }
+
+    override fun onResume() {''',
+        "controls editor result snapshot",
+    )
+    replace_once(
+        main_activity,
+        '        prefs = Prefs(this)\n        hasAutoLaunched = intent.getBooleanExtra(EXTRA_RETURN_TO_MENU, false)',
+        '''        prefs = Prefs(this)
+        intent.getBundleExtra(Prefs.EXTRA_ACTIVITY_SNAPSHOT)?.let(prefs::importSnapshot)
+        hasAutoLaunched = intent.getBooleanExtra(EXTRA_RETURN_TO_MENU, false)''',
+        "launcher receives preference snapshot on create",
+    )
+    replace_once(
+        main_activity,
+        '        setIntent(intent)\n        if (intent.getBooleanExtra(EXTRA_RETURN_TO_MENU, false)) {',
+        '''        setIntent(intent)
+        intent.getBundleExtra(Prefs.EXTRA_ACTIVITY_SNAPSHOT)?.let(prefs::importSnapshot)
+        if (intent.getBooleanExtra(EXTRA_RETURN_TO_MENU, false)) {''',
+        "launcher receives preference snapshot on new intent",
+    )
+    replace_once(
+        main_activity,
+        '''        if (alive && attempt < 50) {
+            window.decorView.postDelayed({ launchSettingsAfterGameStops(tab, attempt + 1) }, 100)
+            return
+        }
+        startActivity(''',
+        '''        if (alive) {
+            if (attempt < 80) {
+                window.decorView.postDelayed({ launchSettingsAfterGameStops(tab, attempt + 1) }, 100)
+            } else {
+                android.widget.Toast.makeText(
+                    this,
+                    "The game session is still stopping. Save manager was not opened.",
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }
+            return
+        }
+        startActivity(''',
+        "save manager fail-closed wait",
+    )
+
+
+    # Activity Results keep settings and driver changes made in the launcher process
+    # synchronized with the paused game process before Resume or Save & Restart.
+    replace_once(
+        game_activity,
+        'import androidx.activity.OnBackPressedCallback',
+        'import androidx.activity.OnBackPressedCallback\nimport androidx.activity.result.contract.ActivityResultContracts',
+        "utility activity-result import",
+    )
+    replace_once(
+        game_activity,
+        '    private var sessionPanel: GameSessionPanel? = null',
+        '''    private var sessionPanel: GameSessionPanel? = null
+    private val utilityScreen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        result.data?.getBundleExtra(Prefs.EXTRA_ACTIVITY_SNAPSHOT)?.let(prefs::importSnapshot)
+        sessionPanel?.syncFromPrefs()
+        if (::overlay.isInitialized) {
+            overlay.playStation = prefs.playStationButtons
+            overlay.visibility = if (prefs.touchControls) View.VISIBLE else View.GONE
+        }
+        pads.setEnabled(prefs.gamepadEnabled)
+        pads.refreshDevices()
+        if (::hudContainer.isInitialized) hudContainer.visibility = if (prefs.showStats) View.VISIBLE else View.GONE
+        applyMenuButtonPosition()
+    }''',
+        "utility result handler",
+    )
+    replace_once(
+        game_activity,
+        '''            onOpenDrivers = { startActivity(Intent(this, DriverActivity::class.java)) },
+            onOpenControls = { startActivity(Intent(this, ControlsEditorActivity::class.java)) },''',
+        '''            onOpenDrivers = { utilityScreen.launch(Intent(this, DriverActivity::class.java)) },
+            onOpenControls = { utilityScreen.launch(Intent(this, ControlsEditorActivity::class.java)) },''',
+        "driver and controls result routing",
+    )
+    replace_once(
+        game_activity,
+        '''    private fun openFullSettings(tab: Int) {
+        startActivity(
+            Intent(this, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_TAB, tab)
+        )
+    }''',
+        '''    private fun openFullSettings(tab: Int) {
+        utilityScreen.launch(
+            Intent(this, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_TAB, tab)
+        )
+    }''',
+        "settings activity result routing",
+    )
+    replace_once(
+        game_activity,
+        '''                .putExtra(MainActivity.EXTRA_OPEN_SETTINGS_TAB, SettingsActivity.TAB_FILES)
+        )''',
+        '''                .putExtra(MainActivity.EXTRA_OPEN_SETTINGS_TAB, SettingsActivity.TAB_FILES)
+                .putExtra(Prefs.EXTRA_ACTIVITY_SNAPSHOT, prefs.exportSnapshot())
+        )''',
+        "save manager preference snapshot",
+    )
+    replace_once(
+        game_activity,
+        '''                .putExtra(MainActivity.EXTRA_RETURN_TO_MENU, true)
+        )''',
+        '''                .putExtra(MainActivity.EXTRA_RETURN_TO_MENU, true)
+                .putExtra(Prefs.EXTRA_ACTIVITY_SNAPSHOT, prefs.exportSnapshot())
+        )''',
+        "main menu preference snapshot",
+    )
+    replace_once(
+        game_activity,
+        '''                .putExtra(QuickGraphics.EXTRA_RELAUNCH, true)
+        )
+        finish()''',
+        '''                .putExtra(QuickGraphics.EXTRA_RELAUNCH, true)
+                .putExtra(Prefs.EXTRA_ACTIVITY_SNAPSHOT, prefs.exportSnapshot())
+        )
+        finish()''',
+        "restart preference snapshot",
+    )
+    replace_once(
+        game_activity,
+        '''        if (started && sessionPanel == null && !overlay.editing && pads.onKey(event)) {''',
+        '''        val fromPhysicalPad = event.isFromSource(android.view.InputDevice.SOURCE_GAMEPAD) ||
+            event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)
+        if (started && fromPhysicalPad &&
+            (event.keyCode == KeyEvent.KEYCODE_BUTTON_START || event.keyCode == KeyEvent.KEYCODE_MENU) &&
+            prefs.gamepadPauseEnabled
+        ) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && sessionPanel == null) {
+                showSessionPanel()
+            } else if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && sessionPanel != null) {
+                hideSessionPanel()
+            }
+            return true
+        }
+        if (started && sessionPanel != null && fromPhysicalPad) return true
+        if (started && sessionPanel == null && !overlay.editing && pads.onKey(event)) {''',
+        "Xbox START pause-panel shortcut",
+    )
+    replace_once(
+        game_activity,
+        '''        if (started && sessionPanel == null && !overlay.editing && pads.onMotion(event)) return true''',
+        '''        if (started && sessionPanel != null &&
+            event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)
+        ) return true
+        if (started && sessionPanel == null && !overlay.editing && pads.onMotion(event)) return true''',
+        "block analogue passthrough under app pause panel",
+    )
 
     # Confirm the optional module and app feature wiring are all in place.
     required = [
@@ -673,6 +1337,25 @@ def main() -> None:
         (quick_graphics, 'qg_profile_load'),
         (game_activity, 'FrameGenerationControl.resetForNewSession(this)'),
         (game_activity, 'GameDiagnostics.share(this, prefs)'),
+        (game_activity, 'GameSessionPanel('),
+        (game_activity, 'EXTRA_OPEN_SETTINGS_TAB'),
+        (game_activity, 'onOpenSaveManager = { openSaveManager() }'),
+        (game_activity, 'showSessionPanel()'),
+        (game_activity, 'utilityScreen.launch'),
+        (game_activity, 'KEYCODE_BUTTON_START'),
+        (game_activity, 'EXTRA_ACTIVITY_SNAPSHOT'),
+        (game_activity, 'onOpenSaveManager = { openSaveManager() }'),
+        (game_activity, 'prefs.gamepadPauseEnabled = draft.gamepadPauseEnabled'),
+        (main_activity, 'EXTRA_RETURN_TO_MENU'),
+        (main_activity, 'launchSettingsAfterGameStops(tab)'),
+        (main_activity, 'Prefs.EXTRA_ACTIVITY_SNAPSHOT'),
+        (prefs, 'fun importSnapshot(bundle: Bundle)'),
+        (prefs, 'fun exportSnapshot(): Bundle'),
+        (prefs, 'exportSnapshot()'),
+        (settings_activity, 'Prefs.EXTRA_ACTIVITY_SNAPSHOT'),
+        (driver_activity, 'Prefs.EXTRA_ACTIVITY_SNAPSHOT'),
+        (controls_activity, 'Prefs.EXTRA_ACTIVITY_SNAPSHOT'),
+        (prefs, 'KEY_GAME_MENU_LEFT'),
         (framegen_control, 'framegen_off'),
         (game_diagnostics, 'nativeEngineReport()'),
     ]
@@ -685,6 +1368,8 @@ def main() -> None:
     print("  - optional FusionHUD (six layouts, persisted size/lock/position)")
     print("  - user-supplied asset-only patch packs with SHA-256 checks and rollback")
     print("  - named graphics profiles, live x2 frame-generation control and shareable diagnostics")
+    print("  - app-level pause panel, safe Main Menu / exit / restart and save-manager handoff")
+    print("  - Xbox 360-default touch legends, physical controller info, START-to-pause and configurable menu button side")
     print("  - pinned upstream activity/runtime logic retained")
 
 

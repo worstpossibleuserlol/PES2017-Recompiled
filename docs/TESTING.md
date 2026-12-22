@@ -6,14 +6,21 @@ The CI workflow checks out the pinned PES runtime and FusionHUD submodules, vali
 
 ## Feature validation matrix
 
-1. **Landscape:** verify launcher, settings, installer, file browser, driver manager, patch manager and gameplay all remain landscape through rotation, resume and activity navigation.
-2. **FusionHUD:** verify opt-in and opt-out, all six sizes, tap-to-cycle, drag, long-press lock, position/size persistence, stale FPS clearing and no duplicate built-in HUD.
-3. **Patch manager:** verify malformed ZIP rejection, unsupported file extension rejection, path traversal rejection, SHA mismatch rejection, duplicate target rejection, successful apply, backup creation, integrity success, modified/missing-file reporting, restore refusal for a modified target before any file is changed, recovery of a missing target, rollback and rollback after an interrupted/failed application.
-4. **Graphics profiles:** save six named profiles, replace one by reusing its name, reject blank/overlong names, load every value into the controls, delete profiles and verify persistence after process restart. Confirm loaded values are only applied to the game after Apply & restart.
-8. **Existing app behavior:** verify game install and hash checks, driver manager, graphics settings, controller mapping, sound, saves, captures and logs are unchanged.
-5. **Live frame generation:** start with the saved x2 option enabled, suspend and resume it from the pause menu, confirm the external-files override is polled live, and verify a new game run clears the previous run's override. Confirm the renderer still declines generation outside the half-refresh cadence.
-6. **Diagnostics:** open Share performance report in a running match, inspect device/stats/renderer/engine/log sections, verify known game/app paths are redacted, and confirm Android's share chooser opens only after explicit confirmation.
-7. **Frame-generation quality:** compare the existing x2 option off/on for frame pacing, artifacts, input latency, GPU load, heat and battery. Do not infer displayed FPS from generated frames unless the presenter reports it directly.
+1. **Session menu and pause:** start gameplay, tap the upper-right gear, verify the app-owned overlay appears and native rendering/audio pause without opening the PES match-pause UI. Resume, Back, outside-dismiss and reopen. Repeat with the gear at upper-left.
+2. **Main Menu return:** select Main Menu, verify the game process ends and the original launcher becomes visible without immediately auto-launching the game. Launch again from the launcher.
+3. **Exit Game:** select Exit Game and verify the task is removed, GameService stops and the app returns to the Android launcher.
+4. **Session settings:** change x2 frame generation, display refresh preference, audio, HUD and controller settings. Resume without saving to verify the staged draft is discarded; Save & Restart to verify the values persist in the new run.
+5. **Cross-process settings:** from the session panel, open each Settings tab, Driver Manager and Controls Editor. Change a setting, return to the still-paused panel, and confirm the snapshot is reflected. Save & Restart and verify the same values in the next run.
+6. **Save manager:** open Save Manager/Import Save. Verify the game process stops before Settings → Files appears. Back up a save, import a valid backup, reject an invalid archive, and confirm the game can start again afterward.
+7. **Xbox 360 touch gamepad:** on a new preference store, verify Xbox ABXY labels and colors are the default. Exercise d-pad, both sticks, triggers, bumpers, face buttons, stick clicks and menu buttons. Verify the PlayStation legend remains selectable.
+8. **Physical gamepads:** connect supported Bluetooth and USB controllers. Verify Android device enumeration, ABXY, d-pad, axes and trigger ranges. Verify the optional START-to-app-pause setting opens and closes the session panel and that controller input does not leak through the panel.
+9. **Controller configuration:** toggle touch controls, physical pad input, vibration and START-to-pause; edit the touch layout; Save & Restart and verify persistence.
+10. **Game details and diagnostics:** verify device/API, game path, button style and renderer/engine data are shown. Open diagnostics and confirm path redaction and explicit share confirmation.
+11. **FusionHUD:** verify opt-in and opt-out, all six sizes, tap-to-cycle, drag, long-press lock, position/size persistence, stale FPS clearing and no duplicate built-in HUD.
+12. **Patch manager:** verify malformed ZIP rejection, unsupported file extension rejection, path traversal rejection, SHA mismatch rejection, duplicate target rejection, successful apply, backup creation, integrity success, modified/missing-file reporting, restore refusal for a modified target before any file is changed, recovery of a missing target, rollback and rollback after an interrupted/failed application.
+13. **Graphics profiles:** save six named profiles, replace one by reusing its name, reject blank/overlong names, load every value into the controls, delete profiles and verify persistence after process restart. Confirm loaded values are only applied to the game after Apply & restart.
+14. **Live frame generation:** start with the saved x2 option enabled, suspend and resume it from the native pause menu, confirm the external-files override is polled live, and verify a new game run clears the previous run's override. Confirm the renderer still declines generation outside the half-refresh cadence.
+15. **Existing app behavior:** verify game install and hash checks, driver manager, graphics settings, controller mapping, sound, saves, captures and logs are unchanged.
 
 ## Required native/device test layers
 
