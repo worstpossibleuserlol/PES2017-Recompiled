@@ -454,9 +454,128 @@ def main() -> None:
         "FusionHUD in-game overlay",
     )
 
-    # Copy repository-owned patch manager sources into the pinned Android app tree.
+    # Add persistent, named graphics profiles to the existing Quick Graphics dialog.
+    quick_graphics = source / "QuickGraphics.kt"
+    replace_once(
+        quick_graphics,
+        "import android.widget.CompoundButton\\n",
+        "import android.text.InputFilter\\n"
+        "import android.text.InputType\\n"
+        "import android.widget.Button\\n"
+        "import android.widget.CompoundButton\\n"
+        "import android.widget.EditText\\n"
+        "import android.widget.Toast\\n",
+        "graphics profile imports",
+    )
+    profile_controls = '''        column.addView(label(activity.getString(R.string.qg_profiles)))
+        val profileRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
+        fun profileButton(title: String, action: (View) -> Unit) =
+            Button(activity).apply {
+                text = title
+                isAllCaps = false
+                setOnClickListener(action)
+            }
+        val saveProfile = profileButton(activity.getString(R.string.qg_profile_save)) {
+            val nameInput = EditText(activity).apply {
+                hint = activity.getString(R.string.qg_profile_name_hint)
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                filters = arrayOf(InputFilter.LengthFilter(GraphicsProfileStore.MAX_NAME_LENGTH))
+                singleLine = true
+            }
+            AlertDialog.Builder(activity)
+                .setTitle(R.string.qg_profile_save_title)
+                .setView(nameInput)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.qg_profile_save) { _, _ ->
+                    val snapshot = GraphicsProfileStore.Snapshot(
+                        v.scene, v.scale, v.msaa, v.fsr, v.fps,
+                        v.heat, v.crowd, v.lowMemory, v.preset,
+                    )
+                    when (GraphicsProfileStore.save(activity, nameInput.text.toString(), snapshot)) {
+                        GraphicsProfileStore.SaveResult.SAVED ->
+                            Toast.makeText(activity, activity.getString(R.string.qg_profile_saved, nameInput.text.toString().trim()), Toast.LENGTH_SHORT).show()
+                        GraphicsProfileStore.SaveResult.FULL ->
+                            Toast.makeText(activity, R.string.qg_profile_full, Toast.LENGTH_LONG).show()
+                        GraphicsProfileStore.SaveResult.INVALID_NAME ->
+                            Toast.makeText(activity, R.string.qg_profile_invalid, Toast.LENGTH_LONG).show()
+                        GraphicsProfileStore.SaveResult.STORAGE_ERROR ->
+                            Toast.makeText(activity, R.string.qg_profile_storage_error, Toast.LENGTH_LONG).show()
+                    }
+                }
+                .show()
+        }
+        val loadProfile = profileButton(activity.getString(R.string.qg_profile_load)) {
+            val profiles = GraphicsProfileStore.list(activity)
+            if (profiles.isEmpty()) {
+                Toast.makeText(activity, R.string.qg_profile_empty, Toast.LENGTH_SHORT).show()
+            } else {
+                AlertDialog.Builder(activity)
+                    .setTitle(R.string.qg_profile_load)
+                    .setItems(profiles.map { it.name }.toTypedArray()) { _, which ->
+                        profiles.getOrNull(which)?.let { profile ->
+                            val saved = profile.snapshot
+                            v.scene = saved.sceneScalePercent
+                            v.scale = saved.renderScale
+                            v.msaa = saved.multisampling
+                            v.fsr = saved.fsr
+                            v.fps = saved.fpsLimit
+                            v.heat = saved.heatScale
+                            v.crowd = saved.crowd
+                            v.lowMemory = saved.lowMemory
+                            v.preset = saved.preset
+                            quiet = true
+                            refresh()
+                            quiet = false
+                            Toast.makeText(activity, activity.getString(R.string.qg_profile_loaded, profile.name), Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        }
+        val deleteProfile = profileButton(activity.getString(R.string.qg_profile_delete)) {
+            val profiles = GraphicsProfileStore.list(activity)
+            if (profiles.isEmpty()) {
+                Toast.makeText(activity, R.string.qg_profile_empty, Toast.LENGTH_SHORT).show()
+            } else {
+                AlertDialog.Builder(activity)
+                    .setTitle(R.string.qg_profile_delete)
+                    .setItems(profiles.map { it.name }.toTypedArray()) { _, which ->
+                        profiles.getOrNull(which)?.let { profile ->
+                            AlertDialog.Builder(activity)
+                                .setMessage(activity.getString(R.string.qg_profile_delete_confirm, profile.name))
+                                .setNegativeButton(R.string.cancel, null)
+                                .setPositiveButton(R.string.qg_profile_delete) { _, _ ->
+                                    if (GraphicsProfileStore.delete(activity, profile.name)) {
+                                        Toast.makeText(activity, activity.getString(R.string.qg_profile_deleted, profile.name), Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                                .show()
+                        }
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        }
+        listOf(saveProfile, loadProfile, deleteProfile).forEach { button ->
+            profileRow.addView(
+                button,
+                LinearLayout.LayoutParams(0, px(44), 1f).apply { marginEnd = px(4) },
+            )
+        }
+        column.addView(profileRow)
+
+        column.addView(scaleText); column.addView(scale)'''
+    replace_once(
+        quick_graphics,
+        '        column.addView(scaleText); column.addView(scale)',
+        profile_controls,
+        "Quick Graphics profile controls",
+    )
+
+    # Copy repository-owned feature sources into the pinned Android app tree.
     overlay_source = root / "upstream-overlay" / "java" / "com" / "pes2017" / "recomp"
-    for name in ("PatchPackManager.kt", "PatchManagerActivity.kt"):
+    for name in ("PatchPackManager.kt", "PatchManagerActivity.kt", "GraphicsProfileStore.kt"):
         origin = overlay_source / name
         if not origin.is_file():
             fail(f"missing feature source: {origin}")
@@ -472,6 +591,8 @@ def main() -> None:
         (settings_activity, 'R.id.fusion_hud'),
         (game_activity, 'FusionHudView(this)'),
         (manifest, 'android:name=".PatchManagerActivity"'),
+        (quick_graphics, 'GraphicsProfileStore.SaveResult'),
+        (quick_graphics, 'qg_profile_load'),
     ]
     for path, token in required:
         if token not in path.read_text(encoding="utf-8"):

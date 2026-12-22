@@ -25,6 +25,20 @@
     <string name="patch_safety">Data-only patch packs are supported. Each file is checked against its SHA-256 and staged before installation. Use Check patch integrity to detect changed or missing files. Restore backs up originals, but refuses to overwrite a patched file that has been edited since installation. Executables, libraries and default.xex are blocked. Only one patch pack can be active at a time; restore it before applying another.</string>
     <string name="patch_manifest_help">A ZIP must contain patch.json at its root and each declared payload file. Every file entry requires source, target and sha256.</string>
 
+    <string name="qg_profiles">Saved graphics profiles</string>
+    <string name="qg_profile_save">Save</string>
+    <string name="qg_profile_load">Load</string>
+    <string name="qg_profile_delete">Delete</string>
+    <string name="qg_profile_save_title">Save graphics profile</string>
+    <string name="qg_profile_name_hint">Profile name (up to 32 characters)</string>
+    <string name="qg_profile_saved">Saved graphics profile: %1$s</string>
+    <string name="qg_profile_loaded">Loaded %1$s. Press Apply &amp; restart to use it.</string>
+    <string name="qg_profile_deleted">Deleted graphics profile: %1$s</string>
+    <string name="qg_profile_empty">No saved graphics profiles yet.</string>
+    <string name="qg_profile_full">All six profile slots are full. Delete one or replace a profile with the same name.</string>
+    <string name="qg_profile_invalid">Enter a valid name of 1–32 characters.</string>
+    <string name="qg_profile_delete_confirm">Delete the saved profile “%1$s”?</string>
+    <string name="qg_profile_storage_error">Could not save the graphics profile.</string>
     <string name="section_open_source">Open-source credits</string>
     <string name="third_party_credits">FusionHUD © The412Banner — https://github.com/The412Banner/FusionHUD. GPL-3.0 with an additional §7(b) attribution requirement. The upstream notices and per-file headers are retained.</string>
 </resources>

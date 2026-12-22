@@ -11,6 +11,7 @@
 - All app activities are patched to fixed landscape orientation.
 - FusionHUD library pinned as a separate submodule; optional in-game overlay with six layouts, size/position/lock persistence, and app-fed periodic native FPS samples.
 - User-supplied data-only mod patch manager with manifest validation, per-payload/base SHA-256, path/extension checks, pre-apply backups, integrity verification and modified-target-safe restore.
+- Quick Graphics supports up to six named profiles stored in app-private preferences, with save/load/delete and the existing Apply & restart handoff.
 - FusionHUD attribution is retained in source headers, project documentation and an in-app settings credits panel.
 
 ## Existing upstream systems retained
