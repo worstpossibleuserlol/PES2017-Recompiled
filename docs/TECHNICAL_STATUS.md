@@ -12,6 +12,8 @@
 - FusionHUD library pinned as a separate submodule; optional in-game overlay with six layouts, size/position/lock persistence, and app-fed periodic native FPS samples.
 - User-supplied data-only mod patch manager with manifest validation, per-payload/base SHA-256, path/extension checks, pre-apply backups, integrity verification and modified-target-safe restore.
 - Quick Graphics supports up to six named profiles stored in app-private preferences, with save/load/delete and the existing Apply & restart handoff.
+- The in-game pause menu can suspend/resume the pinned runtime's optical-flow x2 frame generation live using its documented external-files override.
+- The running game can create a shareable diagnostics report with live performance stats, renderer/engine status and redacted recent logs.
 - FusionHUD attribution is retained in source headers, project documentation and an in-app settings credits panel.
 
 ## Existing upstream systems retained
