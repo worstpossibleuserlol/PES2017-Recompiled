@@ -57,7 +57,7 @@ def verify_revision(directory: Path, expected: str, label: str) -> None:
 
 def patch_manifest(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
-    activity_pattern = re.compile(r"<activity\\b[^>]*>")
+    activity_pattern = re.compile(r"<activity\b[^>]*>")
     matches = list(activity_pattern.finditer(text))
     if not matches:
         fail("Android manifest contains no activity declarations")
@@ -81,7 +81,7 @@ def patch_manifest(path: Path) -> None:
     rewritten.append(text[cursor:])
     result = "".join(rewritten)
     if 'android:name=".PatchManagerActivity"' not in result:
-        anchor = '        <activity\\n            android:name=".FileBrowserActivity"'
+        anchor = '        <activity\n            android:name=".FileBrowserActivity"'
         addition = '''        <activity
             android:name=".PatchManagerActivity"
             android:exported="false"
@@ -120,14 +120,14 @@ def main() -> None:
     replace_once(
         settings,
         'include(":app")',
-        'include(":app", ":fusionhud")\\nproject(":fusionhud").projectDir = file("../../fusionhud/fusionhud")',
+        'include(":app", ":fusionhud")\nproject(":fusionhud").projectDir = file("../../fusionhud/fusionhud")',
         "FusionHUD Gradle module",
     )
     root_gradle = android / "build.gradle.kts"
     replace_once(
         root_gradle,
         '    id("com.android.application") version "8.7.3" apply false',
-        '    id("com.android.application") version "8.7.3" apply false\\n'
+        '    id("com.android.application") version "8.7.3" apply false\n'
         '    id("com.android.library") version "8.7.3" apply false',
         "Android library Gradle plugin",
     )
@@ -135,7 +135,7 @@ def main() -> None:
     replace_once(
         app_gradle,
         '    implementation("androidx.documentfile:documentfile:1.0.1")',
-        '    implementation("androidx.documentfile:documentfile:1.0.1")\\n'
+        '    implementation("androidx.documentfile:documentfile:1.0.1")\n'
         '    implementation(project(":fusionhud"))',
         "FusionHUD app dependency",
     )
@@ -182,11 +182,11 @@ def main() -> None:
     replace_once(
         prefs,
         '        private const val KEY_HUD_LEVEL = "hudLevel"',
-        '        private const val KEY_HUD_LEVEL = "hudLevel"\\n'
-        '        private const val KEY_FUSION_HUD = "fusionHudEnabled"\\n'
-        '        private const val KEY_FUSION_HUD_SIZE = "fusionHudSize"\\n'
-        '        private const val KEY_FUSION_HUD_LOCKED = "fusionHudLocked"\\n'
-        '        private const val KEY_FUSION_HUD_X = "fusionHudXdp"\\n'
+        '        private const val KEY_HUD_LEVEL = "hudLevel"\n'
+        '        private const val KEY_FUSION_HUD = "fusionHudEnabled"\n'
+        '        private const val KEY_FUSION_HUD_SIZE = "fusionHudSize"\n'
+        '        private const val KEY_FUSION_HUD_LOCKED = "fusionHudLocked"\n'
+        '        private const val KEY_FUSION_HUD_X = "fusionHudXdp"\n'
         '        private const val KEY_FUSION_HUD_Y = "fusionHudYdp"',
         "FusionHUD preference keys",
     )
@@ -194,11 +194,11 @@ def main() -> None:
     # Add the six library layouts to Performance settings. The library's view can also cycle sizes in-game.
     settings_activity = source / "SettingsActivity.kt"
     settings_text = settings_activity.read_text(encoding="utf-8")
-    imports_anchor = "import android.widget.Button\\nimport android.widget.SeekBar\\nimport android.widget.TextView"
+    imports_anchor = "import android.widget.Button\nimport android.widget.SeekBar\nimport android.widget.TextView"
     imports_new = (
-        "import android.widget.AdapterView\\nimport android.widget.ArrayAdapter\\n"
-        "import android.widget.Button\\nimport android.widget.SeekBar\\n"
-        "import android.widget.Spinner\\nimport android.widget.TextView"
+        "import android.widget.AdapterView\nimport android.widget.ArrayAdapter\n"
+        "import android.widget.Button\nimport android.widget.SeekBar\n"
+        "import android.widget.Spinner\nimport android.widget.TextView"
     )
     replace_once(settings_activity, imports_anchor, imports_new, "FusionHUD settings imports")
     settings_anchor = (
@@ -290,29 +290,29 @@ def main() -> None:
     game_activity = source / "GameActivity.kt"
     replace_once(
         game_activity,
-        'import androidx.appcompat.widget.SwitchCompat\\nimport androidx.core.view.WindowCompat',
-        'import androidx.appcompat.widget.SwitchCompat\\n'
-        'import com.winlator.star.container.Container\\n'
-        'import com.winlator.star.core.GPUInformation\\n'
-        'import com.winlator.star.ui.theme.AppThemeState\\n'
-        'import com.winlator.star.widget.FpsCounter\\n'
-        'import com.winlator.star.widget.fusionhud.FusionHudView\\n'
+        'import androidx.appcompat.widget.SwitchCompat\nimport androidx.core.view.WindowCompat',
+        'import androidx.appcompat.widget.SwitchCompat\n'
+        'import com.winlator.star.container.Container\n'
+        'import com.winlator.star.core.GPUInformation\n'
+        'import com.winlator.star.ui.theme.AppThemeState\n'
+        'import com.winlator.star.widget.FpsCounter\n'
+        'import com.winlator.star.widget.fusionhud.FusionHudView\n'
         'import androidx.core.view.WindowCompat',
         "FusionHUD game imports",
     )
     replace_once(
         game_activity,
         '    private lateinit var hudContainer: FrameLayout',
-        '    private lateinit var hudContainer: FrameLayout\\n'
-        '    private val fusionFpsCounter = FpsCounter()\\n'
+        '    private lateinit var hudContainer: FrameLayout\n'
+        '    private val fusionFpsCounter = FpsCounter()\n'
         '    private var fusionHudView: FusionHudView? = null',
         "FusionHUD game fields",
     )
     replace_once(
         game_activity,
-        '            if (prefs.showStats && NativeBridge.isLoaded()) {\\n                NativeBridge.nativeStats(statsValues)',
-        '            if ((prefs.showStats || prefs.fusionHudEnabled) && NativeBridge.isLoaded()) {\\n'
-        '                NativeBridge.nativeStats(statsValues)\\n'
+        '            if (prefs.showStats && NativeBridge.isLoaded()) {\n                NativeBridge.nativeStats(statsValues)',
+        '            if ((prefs.showStats || prefs.fusionHudEnabled) && NativeBridge.isLoaded()) {\n'
+        '                NativeBridge.nativeStats(statsValues)\n'
         '                if (prefs.fusionHudEnabled && statsValues[0] > 0f) fusionFpsCounter.reportRate(statsValues[0])',
         "FusionHUD native FPS feed",
     )
