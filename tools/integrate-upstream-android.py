@@ -223,7 +223,10 @@ def main() -> None:
             }
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
-        findViewById<SwitchCompat>(R.id.fusion_hud).setOnCheckedChangeListener { _, enabled ->
+        val fusionHudSwitch: SwitchCompat = findViewById(R.id.fusion_hud)
+        fusionHudSwitch.isChecked = prefs.fusionHudEnabled
+        fusionHudSize.isEnabled = prefs.fusionHudEnabled
+        fusionHudSwitch.setOnCheckedChangeListener { _, enabled ->
             prefs.fusionHudEnabled = enabled
             fusionHudSize.isEnabled = enabled
         }'''

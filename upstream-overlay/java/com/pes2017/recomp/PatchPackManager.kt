@@ -95,7 +95,13 @@ internal object PatchPackManager {
                 val declared = manifest.optJSONArray("files") ?: throw IllegalArgumentException("The patch manifest has no files array.")
                 if (declared.length() !in 1..MAX_FILES) throw IllegalArgumentException("A patch must contain 1 to $MAX_FILES files.")
 
-                data class Staged(val source: String, val target: String, val file: File, val hash: String)
+                data class Staged(
+                    val source: String,
+                    val target: String,
+                    val file: File,
+                    val hash: String,
+                    val baseHash: String,
+                )
                 val staged = ArrayList<Staged>(declared.length())
                 val targetSet = HashSet<String>()
                 var totalUnpacked = 0L
@@ -106,7 +112,11 @@ internal object PatchPackManager {
                     validateAssetTarget(target)
                     if (!targetSet.add(target.lowercase())) throw IllegalArgumentException("The patch declares the same target more than once: $target")
                     val expectedHash = item.optString("sha256").lowercase()
-                    if (!expectedHash.matches(Regex("[0-9a-f]{64}"))) throw IllegalArgumentException("A valid SHA-256 is required for $source.")
+                    if (!expectedHash.matches(Regex("[0-9a-f]{64}"))) throw IllegalArgumentException("A valid payload SHA-256 is required for $source.")
+                    val expectedBaseHash = item.optString("baseSha256").lowercase()
+                    if (expectedBaseHash != "absent" && !expectedBaseHash.matches(Regex("[0-9a-f]{64}"))) {
+                        throw IllegalArgumentException("A valid baseSha256 (or \"absent\" for a new file) is required for $target.")
+                    }
                     val entry = zip.getEntry(source) ?: throw IllegalArgumentException("The ZIP is missing payload: $source")
                     if (entry.isDirectory) throw IllegalArgumentException("A payload must be a file: $source")
                     if (entry.size > MAX_FILE_BYTES) throw IllegalArgumentException("A patch file exceeds 128 MB: $source")
@@ -132,7 +142,7 @@ internal object PatchPackManager {
                     }
                     val actualHash = digest.digest().joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
                     if (actualHash != expectedHash) throw IllegalArgumentException("SHA-256 check failed for $source.")
-                    staged += Staged(source, target, stagedFile, actualHash)
+                    staged += Staged(source, target, stagedFile, actualHash, expectedBaseHash)
                 }
 
                 // Resolve every destination before writing anything. Canonical paths prevent traversal
@@ -141,7 +151,17 @@ internal object PatchPackManager {
                     val target = File(gameRoot, entry.target).canonicalFile
                     val rootPrefix = gameRoot.path.trimEnd(File.separatorChar) + File.separator
                     if (!target.path.startsWith(rootPrefix)) throw IllegalArgumentException("Patch target escapes the game folder: ${entry.target}")
-                    if (target.exists() && target.isDirectory) throw IllegalArgumentException("Patch target is a directory: ${entry.target}")
+                    if (target.exists() && !target.isFile) throw IllegalArgumentException("Patch target is not a regular file: ${entry.target}")
+                    val existed = target.isFile
+                    if (existed && entry.baseHash == "absent") {
+                        throw IllegalArgumentException("The patch expects ${entry.target} to be new, but it already exists.")
+                    }
+                    if (!existed && entry.baseHash != "absent") {
+                        throw IllegalArgumentException("The patch expects an existing base file at ${entry.target}, but none was found.")
+                    }
+                    if (existed && sha256(target) != entry.baseHash) {
+                        throw IllegalArgumentException("The installed base file does not match the patch's expected SHA-256: ${entry.target}")
+                    }
                     entry to target
                 }
 
@@ -161,6 +181,7 @@ internal object PatchPackManager {
                             .put("target", entry.target)
                             .put("existed", existed)
                             .put("sha256", entry.hash)
+                            .put("baseSha256", entry.baseHash)
                     )
                 }
 
@@ -270,6 +291,19 @@ internal object PatchPackManager {
         } catch (error: Throwable) {
             Result(false, error.message ?: "Restore failed.")
         }
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        FileInputStream(file).use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
     }
 
     private fun safeRelative(value: String): String {

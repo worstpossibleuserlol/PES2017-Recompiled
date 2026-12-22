@@ -58,4 +58,4 @@ jobs:
 
       - name: Compile Android resources and launcher Kotlin
         working-directory: vendor/pes2017-recomp/android
-        run: chmod +x ./gradlew && ./gradlew --no-daemon :app:compileDebugKotlin
+        run: chmod +x ./gradlew && ./gradlew --no-daemon :app:compileDebugSources

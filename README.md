@@ -15,7 +15,7 @@ The pinned Android app already provides device presets, internal/render scaling,
 ## New optional features
 
 - **FusionHUD:** opt-in in-game performance overlay with six layouts (Full, Tiles, Pill, Minimal, Mega, Bar), drag positioning, long-press lock, persisted size/position and CPU/GPU/system telemetry. It replaces the simpler built-in HUD while active and can be disabled under Settings → Performance. FPS comes from native periodic statistics, so percentile lows are sampled-rate estimates rather than per-present frame-time data.
-- **Data patch manager:** accepts user-supplied ZIP packs with a patch.json manifest, per-file SHA-256 checks, path validation, staging, original-file backups and rollback. It permits known game-data/asset extensions only; executables and default.xex are blocked. One pack can be active at a time.
+- **Data patch manager:** accepts user-supplied ZIP packs with a patch.json manifest, per-payload and per-target base SHA-256 checks, path validation, staging, original-file backups and rollback. It permits known game-data/asset extensions only; executables and default.xex are blocked. One pack can be active at a time.
 - **Landscape lock:** launcher, settings, file, driver, patch and gameplay activities stay in landscape.
 
 See [FusionHUD integration](docs/FUSIONHUD_INTEGRATION.md), [patch-pack format and safety](docs/MOD_PATCH_PACKS.md), and [frame-generation status](docs/FRAME_GENERATION_BACKENDS.md).
