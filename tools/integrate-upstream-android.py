@@ -473,7 +473,7 @@ def main() -> None:
             Button(activity).apply {
                 text = title
                 isAllCaps = false
-                setOnClickListener(action)
+                setOnClickListener { view -> action(view) }
             }
         val saveProfile = profileButton(activity.getString(R.string.qg_profile_save)) {
             val nameInput = EditText(activity).apply {
