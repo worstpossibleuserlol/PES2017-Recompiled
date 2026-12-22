@@ -1312,7 +1312,18 @@ def main() -> None:
             }
             return true
         }
-        if (started && sessionPanel != null && fromPhysicalPad) return true
+        val isSessionNavigationKey = when (event.keyCode) {
+            KeyEvent.KEYCODE_BUTTON_A,
+            KeyEvent.KEYCODE_BUTTON_B,
+            KeyEvent.KEYCODE_DPAD_UP,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_ENTER -> true
+            else -> false
+        }
+        if (started && sessionPanel != null && fromPhysicalPad && !isSessionNavigationKey) return true
         if (started && sessionPanel == null && !overlay.editing && pads.onKey(event)) {''',
         "Xbox START pause-panel shortcut",
     )
@@ -1343,6 +1354,7 @@ def main() -> None:
         (game_activity, 'showSessionPanel()'),
         (game_activity, 'utilityScreen.launch'),
         (game_activity, 'KEYCODE_BUTTON_START'),
+        (game_activity, 'isSessionNavigationKey'),
         (game_activity, 'EXTRA_ACTIVITY_SNAPSHOT'),
         (game_activity, 'onOpenSaveManager = { openSaveManager() }'),
         (game_activity, 'prefs.gamepadPauseEnabled = draft.gamepadPauseEnabled'),

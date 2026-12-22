@@ -6,10 +6,18 @@ A medium-size gear control sits at the top-right of the gameplay surface by defa
 
 The panel has four sections:
 
-- **Home:** Resume Match, Main Menu, Exit Game, quick Settings, Save Manager, Driver Manager, Controller Mapping, Game Details and Performance Report.
+- **Home:** Resume Match, Main Menu, Exit Game, quick Settings, Xbox 360 controls, Save Manager, Driver Manager, Controller Mapping, Game Details and Performance Report.
 - **Settings:** session-level staged switches, links to the full Graphics, Controls, Advanced and Files screens, plus Save & Restart.
 - **Xbox 360:** button legends, touch controls, physical gamepad input, vibration, START-to-pause and connected-device names.
 - **Details:** selected game folder, Android/device information, button mode and native renderer/engine report.
+
+## Controller-first UI
+
+The in-game session panel uses a matte-black surface, white primary text, restrained gray descriptions and a narrow red focus/selection accent. It avoids cards, gradients, dashboards and decorative AI-style elements. Tabs and actions are focusable with the D-pad; focused controls receive a subtle scale/focus outline. Page changes use a short fade/vertical transition. Controller A activates the focused item, B returns to Home or resumes from Home, and the bottom legend explains navigation. The activity passes only A/B and D-pad key events to the visible panel; other gamepad buttons and joystick motion remain blocked from the paused game.
+
+AndroidX Leanback at revision `dce37ca3c0623bc46c6306f9a1a2109b3c69722c` is used as a design reference for directional focus behavior only. Its source and binaries are not copied, and the app does not add a Leanback runtime dependency. See [third_party/README.md](../third_party/README.md).
+
+## Main Menu and Exit Game
 
 Main Menu returns to the existing launcher and explicitly suppresses its automatic game launch for that return. Exit Game ends the task rather than leaving the launcher activity visible.
 

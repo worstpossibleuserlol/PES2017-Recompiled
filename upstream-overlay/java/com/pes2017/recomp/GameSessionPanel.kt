@@ -3,7 +3,9 @@ package com.pes2017.recomp
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -55,31 +57,39 @@ internal class GameSessionPanel(
     private val content = LinearLayout(context)
     private var page = initialPage.coerceIn(PAGE_HOME, PAGE_DETAILS)
     private var draft = readDraft()
+    private var transitionToken = 0
+    private var tabBar: LinearLayout? = null
+
+    private val white = Color.rgb(248, 248, 248)
+    private val secondary = Color.rgb(180, 180, 180)
+    private val muted = Color.rgb(132, 132, 132)
+    private val black = Color.rgb(0, 0, 0)
+    private val surface = Color.rgb(16, 16, 16)
+    private val surfaceRaised = Color.rgb(27, 27, 27)
+    private val border = Color.rgb(52, 52, 52)
+    private val accent = Color.rgb(190, 34, 49)
 
     init {
         isFocusable = true
         isClickable = true
-        setBackgroundColor(Color.argb(205, 2, 7, 16))
+        setBackgroundColor(Color.argb(224, 0, 0, 0))
         setOnClickListener { onResumeGame() }
 
         card.orientation = LinearLayout.VERTICAL
-        card.setPadding(dp(16), dp(12), dp(16), dp(12))
-        card.background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(Color.rgb(13, 22, 36), Color.rgb(7, 13, 24)),
-        ).apply {
-            cornerRadius = dp(16).toFloat()
-            setStroke(dp(1), Color.argb(150, 217, 35, 59))
-        }
+        card.setPadding(dp(18), dp(13), dp(18), dp(10))
+        card.background = rounded(Color.rgb(7, 7, 7), Color.rgb(58, 58, 58))
         card.elevation = dp(18).toFloat()
         card.setOnClickListener { }
 
-        val width = minOf(dp(680), resources.displayMetrics.widthPixels - dp(28)).coerceAtLeast(dp(300))
-        val height = minOf(dp(520), resources.displayMetrics.heightPixels - dp(28)).coerceAtLeast(dp(250))
-        addView(
-            card,
-            FrameLayout.LayoutParams(width, height, Gravity.CENTER),
-        )
+        val width = minOf(dp(720), resources.displayMetrics.widthPixels - dp(28)).coerceAtLeast(dp(300))
+        val height = minOf(dp(540), resources.displayMetrics.heightPixels - dp(24)).coerceAtLeast(dp(250))
+        addView(card, FrameLayout.LayoutParams(width, height, Gravity.CENTER))
+
+        val accentLine = View(context).apply { setBackgroundColor(accent) }
+        card.addView(accentLine, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(2),
+        ))
 
         buildHeader()
         buildTabs()
@@ -87,23 +97,58 @@ internal class GameSessionPanel(
         val scroll = ScrollView(context).apply {
             isFillViewport = true
             clipToPadding = false
-            setPadding(0, dp(5), 0, dp(3))
+            isFocusable = false
+            isFocusableInTouchMode = false
+            setPadding(0, dp(7), 0, dp(5))
+            descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
         }
         content.orientation = LinearLayout.VERTICAL
-        content.setPadding(dp(2), dp(2), dp(2), dp(5))
-        scroll.addView(content, ScrollView.LayoutParams(
+        content.setPadding(dp(2), dp(2), dp(2), dp(7))
+        scroll.addView(content, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
         ))
         card.addView(scroll, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            0,
+            1f,
         ))
+
+        val footer = text("A  SELECT     B  BACK     D-PAD  NAVIGATE", 9f, muted, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(6), 0, 0)
+        }
+        card.addView(footer, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(22),
+        ))
+
         refreshPage()
     }
 
     fun syncFromPrefs() {
         draft = readDraft()
         refreshPage()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_BUTTON_A -> {
+                    val focused = findFocus()
+                    if (focused != null && focused !== this && focused.performClick()) return true
+                }
+                KeyEvent.KEYCODE_BUTTON_B -> {
+                    if (page != PAGE_HOME) {
+                        selectPage(PAGE_HOME)
+                    } else {
+                        onResumeGame()
+                    }
+                    return true
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     private fun readDraft() = GameSessionSettingsDraft(
@@ -131,26 +176,74 @@ internal class GameSessionPanel(
         setTextColor(color)
         if (bold) typeface = Typeface.DEFAULT_BOLD
         gravity = Gravity.CENTER_VERTICAL
+        includeFontPadding = false
+    }
+
+    private fun rounded(fill: Int, stroke: Int) = GradientDrawable().apply {
+        setColor(fill)
+        cornerRadius = dp(7).toFloat()
+        setStroke(dp(1), stroke)
+    }
+
+    private fun interactiveBackground(
+        normalFill: Int = surface,
+        focusedFill: Int = surfaceRaised,
+        normalStroke: Int = border,
+    ) = StateListDrawable().apply {
+        addState(
+            intArrayOf(android.R.attr.state_focused),
+            rounded(focusedFill, white),
+        )
+        addState(
+            intArrayOf(android.R.attr.state_pressed),
+            rounded(Color.rgb(42, 42, 42), accent),
+        )
+        addState(
+            intArrayOf(),
+            rounded(normalFill, normalStroke),
+        )
+    }
+
+    private fun addFocusFeedback(view: View) {
+        view.isFocusable = true
+        view.isFocusableInTouchMode = false
+        view.isClickable = true
+        view.setOnFocusChangeListener { focusedView, hasFocus ->
+            focusedView.animate().cancel()
+            focusedView.animate()
+                .scaleX(if (hasFocus) 1.015f else 1f)
+                .scaleY(if (hasFocus) 1.015f else 1f)
+                .translationZ(if (hasFocus) dp(3).toFloat() else 0f)
+                .setDuration(105)
+                .start()
+        }
     }
 
     private fun buildHeader() {
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, dp(5))
         }
         val titles = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
         }
-        titles.addView(text("PES 2017", 19f, Color.WHITE, true))
-        titles.addView(text("SESSION PAUSED  /  APP MENU", 9f, Color.rgb(239, 91, 105), true))
-        header.addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val close = text("×", 27f, Color.WHITE, true).apply {
+        titles.addView(text("PES 2017", 19f, white, true))
+        titles.addView(text("GAME PAUSED  /  SESSION MENU", 9f, secondary, true))
+        header.addView(titles, LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            1f,
+        ))
+
+        val close = text("×", 25f, white, true).apply {
             gravity = Gravity.CENTER
-            background = rounded(Color.argb(180, 35, 47, 64), Color.argb(140, 100, 116, 139))
-            setOnClickListener { onResumeGame() }
+            background = interactiveBackground(Color.rgb(20, 20, 20))
             contentDescription = "Resume game"
+            setOnClickListener { onResumeGame() }
         }
-        header.addView(close, LinearLayout.LayoutParams(dp(40), dp(38)))
+        addFocusFeedback(close)
+        header.addView(close, LinearLayout.LayoutParams(dp(44), dp(40)))
         card.addView(header)
     }
 
@@ -158,68 +251,128 @@ internal class GameSessionPanel(
         val tabs = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(9), 0, dp(7))
+            setPadding(0, dp(7), 0, dp(8))
         }
         val labels = listOf("HOME", "SETTINGS", "XBOX 360", "DETAILS")
         labels.forEachIndexed { index, label ->
-            val tab = text(label, 10f, Color.rgb(203, 213, 225), true).apply {
+            val tab = text(label, 10.5f, if (index == page) white else secondary, true).apply {
                 gravity = Gravity.CENTER
-                setPadding(dp(6), dp(8), dp(6), dp(8))
-                background = rounded(
-                    if (index == page) Color.rgb(115, 28, 43) else Color.rgb(24, 35, 51),
-                    if (index == page) Color.rgb(239, 91, 105) else Color.rgb(55, 69, 88),
+                setPadding(dp(5), dp(10), dp(5), dp(10))
+                background = interactiveBackground(
+                    normalFill = if (index == page) Color.rgb(38, 15, 18) else surface,
+                    focusedFill = if (index == page) Color.rgb(55, 20, 24) else surfaceRaised,
+                    normalStroke = if (index == page) accent else border,
                 )
-                setOnClickListener {
-                    page = index
-                    refreshPage()
-                    buildTabsState(tabs, labels)
+                contentDescription = "$label tab"
+                setOnClickListener { selectPage(index) }
+                addFocusFeedback(this)
+                setOnFocusChangeListener { view, focused ->
+                    tab.setTextColor(if (focused || page == index) white else secondary)
+                    view.animate().cancel()
+                    view.animate()
+                        .scaleX(if (focused) 1.015f else 1f)
+                        .scaleY(if (focused) 1.015f else 1f)
+                        .translationZ(if (focused) dp(3).toFloat() else 0f)
+                        .setDuration(105)
+                        .start()
                 }
             }
-            tabs.addView(tab, LinearLayout.LayoutParams(0, dp(34), 1f).apply {
-                marginEnd = dp(5)
-            })
+            tabs.addView(tab, LinearLayout.LayoutParams(
+                0,
+                dp(40),
+                1f,
+            ).apply { marginEnd = dp(6) })
         }
+        tabBar = tabs
         card.addView(tabs)
     }
 
-    private fun buildTabsState(tabs: LinearLayout, labels: List<String>) {
-        for (i in 0 until tabs.childCount) {
-            val tab = tabs.getChildAt(i) as? TextView ?: continue
-            val selected = i == page
-            tab.background = rounded(
-                if (selected) Color.rgb(115, 28, 43) else Color.rgb(24, 35, 51),
-                if (selected) Color.rgb(239, 91, 105) else Color.rgb(55, 69, 88),
+    private fun selectPage(nextPage: Int) {
+        if (nextPage !in PAGE_HOME..PAGE_DETAILS || page == nextPage) return
+        page = nextPage
+        updateTabSelection()
+        refreshPage(animate = true)
+    }
+
+    private fun updateTabSelection() {
+        val tabs = tabBar ?: return
+        for (index in 0 until tabs.childCount) {
+            val tab = tabs.getChildAt(index) as? TextView ?: continue
+            val selected = index == page
+            tab.background = interactiveBackground(
+                normalFill = if (selected) Color.rgb(38, 15, 18) else surface,
+                focusedFill = if (selected) Color.rgb(55, 20, 24) else surfaceRaised,
+                normalStroke = if (selected) accent else border,
             )
-            tab.setTextColor(if (selected) Color.WHITE else Color.rgb(203, 213, 225))
+            tab.setTextColor(if (selected || tab.hasFocus()) white else secondary)
         }
     }
 
-    private fun refreshPage() {
-        content.removeAllViews()
-        when (page) {
-            PAGE_HOME -> buildHome()
-            PAGE_SETTINGS -> buildSettings()
-            PAGE_GAMEPAD -> buildGamepad()
-            else -> buildDetails()
+    private fun refreshPage(animate: Boolean = false) {
+        val token = ++transitionToken
+        content.animate().cancel()
+
+        val rebuild = {
+            if (token == transitionToken) {
+                content.removeAllViews()
+                when (page) {
+                    PAGE_HOME -> buildHome()
+                    PAGE_SETTINGS -> buildSettings()
+                    PAGE_GAMEPAD -> buildGamepad()
+                    else -> buildDetails()
+                }
+                content.alpha = if (animate) 0f else 1f
+                content.translationY = if (animate) dp(4).toFloat() else 0f
+                content.animate().cancel()
+                if (animate) {
+                    content.animate()
+                        .alpha(1f)
+                        .translationY(0f)
+                        .setDuration(145)
+                        .start()
+                }
+                content.post {
+                    if (token == transitionToken) findFirstFocusable(content)?.requestFocus()
+                }
+            }
         }
+
+        if (animate) {
+            content.animate()
+                .alpha(0.15f)
+                .translationY(dp(4).toFloat())
+                .setDuration(75)
+                .withEndAction { rebuild() }
+                .start()
+        } else {
+            rebuild()
+        }
+    }
+
+    private fun findFirstFocusable(group: ViewGroup): View? {
+        for (index in 0 until group.childCount) {
+            val child = group.getChildAt(index)
+            if (child.visibility != View.VISIBLE) continue
+            if (child.isFocusable) return child
+            if (child is ViewGroup) {
+                val nested = findFirstFocusable(child)
+                if (nested != null) return nested
+            }
+        }
+        return null
     }
 
     private fun heading(value: String) {
-        content.addView(text(value, 10f, Color.rgb(245, 186, 83), true).apply {
-            setPadding(dp(4), dp(8), dp(4), dp(5))
+        content.addView(text(value, 10.5f, white, true).apply {
+            setPadding(dp(4), dp(9), dp(4), dp(6))
+            letterSpacing = 0.08f
         })
     }
 
     private fun description(value: String) {
-        content.addView(text(value, 11f, Color.rgb(174, 189, 207)).apply {
-            setPadding(dp(4), dp(3), dp(4), dp(8))
+        content.addView(text(value, 11f, secondary).apply {
+            setPadding(dp(4), dp(2), dp(4), dp(9))
         })
-    }
-
-    private fun rounded(fill: Int, stroke: Int) = GradientDrawable().apply {
-        setColor(fill)
-        cornerRadius = dp(9).toFloat()
-        setStroke(dp(1), stroke)
     }
 
     private fun action(
@@ -230,19 +383,21 @@ internal class GameSessionPanel(
     ): View {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(11), dp(8), dp(11), dp(8))
-            background = rounded(
-                if (prominent) Color.rgb(125, 29, 47) else Color.rgb(20, 32, 48),
-                if (prominent) Color.rgb(235, 92, 103) else Color.rgb(58, 74, 96),
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            background = interactiveBackground(
+                normalFill = if (prominent) Color.rgb(35, 13, 16) else surface,
+                focusedFill = if (prominent) Color.rgb(58, 19, 24) else surfaceRaised,
+                normalStroke = if (prominent) accent else border,
             )
-            isClickable = true
-            isFocusable = true
+            contentDescription = if (detail.isEmpty()) label else "$label. $detail"
             setOnClickListener { onClick() }
         }
-        row.addView(text(label, 12f, Color.WHITE, true))
+        row.addView(text(label, 12f, white, true))
         if (detail.isNotEmpty()) {
-            row.addView(text(detail, 9.5f, Color.rgb(172, 188, 207)))
+            row.addView(text(detail, 9.5f, secondary))
         }
+        addFocusFeedback(row)
         return row
     }
 
@@ -253,14 +408,15 @@ internal class GameSessionPanel(
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         row.addView(
             action(first.first, onClick = first.second),
-            LinearLayout.LayoutParams(0, dp(43), 1f).apply { marginEnd = dp(5) },
+            LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginEnd = dp(5) },
         )
         row.addView(
             action(second.first, onClick = second.second),
-            LinearLayout.LayoutParams(0, dp(43), 1f).apply { marginStart = dp(5) },
+            LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginStart = dp(5) },
         )
         content.addView(row, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
         ).apply { bottomMargin = dp(7) })
     }
 
@@ -273,116 +429,190 @@ internal class GameSessionPanel(
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(9), dp(5), dp(8), dp(5))
-            background = rounded(Color.rgb(17, 29, 44), Color.rgb(43, 58, 77))
+            setPadding(dp(12), dp(7), dp(10), dp(7))
+            background = interactiveBackground()
+            contentDescription = "$title. $hint"
+            minimumHeight = dp(58)
         }
-        val labels = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        labels.addView(text(title, 11.5f, Color.WHITE, true))
-        labels.addView(text(hint, 9f, Color.rgb(158, 175, 195)))
-        row.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val labels = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        labels.addView(text(title, 11.5f, white, true))
+        labels.addView(text(hint, 9.5f, secondary))
+        row.addView(labels, LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            1f,
+        ))
+
         val toggle = SwitchCompat(context).apply {
             isChecked = checked
+            isClickable = false
+            isFocusable = false
+            isFocusableInTouchMode = false
             setOnCheckedChangeListener { _, value -> changed(value) }
         }
         row.addView(toggle)
+        row.setOnClickListener { toggle.isChecked = !toggle.isChecked }
+        addFocusFeedback(row)
+
         content.addView(row, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-        ).apply { bottomMargin = dp(6) })
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { bottomMargin = dp(7) })
     }
 
     private fun buildHome() {
         heading("GAME SESSION")
-        description("The renderer and audio are paused by the app overlay. This is separate from the match's own pause screen.")
-        content.addView(action("RESUME MATCH", "Return to the live game without restarting.", true, onResumeGame),
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply {
-                bottomMargin = dp(8)
-            })
+        description("The game is paused by the app menu. Your match state stays in memory while this panel is open.")
+        content.addView(action(
+            "RESUME MATCH",
+            "Return to the live game.",
+            true,
+            onResumeGame,
+        ), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(54),
+        ).apply { bottomMargin = dp(8) })
+
         actionRow("MAIN MENU" to onMainMenu, "EXIT GAME" to onExitApp)
         heading("QUICK ACCESS")
-        actionRow("GAME SETTINGS" to { onOpenSettings(SettingsActivity.TAB_GRAPHICS) },
-            "SAVE MANAGER" to onOpenSaveManager)
-        actionRow("IMPORT DRIVERS" to onOpenDrivers,
-            "CONTROLLER MAPPING" to onOpenControls)
-        actionRow("GAME DETAILS" to { page = PAGE_DETAILS; refreshPage() },
-            "PERFORMANCE REPORT" to onDiagnostics)
-        description("Settings opened from here return to this paused panel. Use Save & Restart after changing settings that need a new game session.")
+        actionRow(
+            "GAME SETTINGS" to { selectPage(PAGE_SETTINGS) },
+            "XBOX 360 CONTROLS" to { selectPage(PAGE_GAMEPAD) },
+        )
+        actionRow("SAVE MANAGER" to onOpenSaveManager, "IMPORT DRIVERS" to onOpenDrivers)
+        actionRow("CONTROLLER MAPPING" to onOpenControls, "GAME DETAILS" to { selectPage(PAGE_DETAILS) })
+        content.addView(action(
+            "PERFORMANCE REPORT",
+            "Review and share renderer statistics and recent logs.",
+            false,
+            onDiagnostics,
+        ), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(50),
+        ))
     }
 
     private fun buildSettings() {
         heading("SESSION SETTINGS")
-        description("These switches are staged here. Press Save & Restart to apply them to a fresh game session.")
-        addSwitch("Optical-flow x2 frame generation", "The supported runtime backend; simulation remains at its native cadence.", draft.frameGeneration) {
-            draft = draft.copy(frameGeneration = it)
-        }
-        addSwitch("Prefer 60 Hz display", "Requests a 60 Hz display mode when the device offers one.", draft.prefer60Hz) {
-            draft = draft.copy(prefer60Hz = it)
-        }
-        addSwitch("Game audio", "Enable the game's audio output.", draft.audioEnabled) {
-            draft = draft.copy(audioEnabled = it)
-        }
-        addSwitch("Performance HUD", "Show the native frame and system statistics overlay.", draft.showStats) {
-            draft = draft.copy(showStats = it)
-        }
-        addSwitch("Settings icon on the left", "Off keeps the settings button at the top-right (default).", prefs.gameMenuOnLeft) {
-            onMenuPositionChanged(it)
-        }
+        description("Changes stay staged until you choose Save & Restart.")
+        addSwitch(
+            "Optical-flow x2 frame generation",
+            "The supported backend; game simulation stays at its native rate.",
+            draft.frameGeneration,
+        ) { draft = draft.copy(frameGeneration = it) }
+        addSwitch(
+            "Prefer 60 Hz display",
+            "Request 60 Hz when the device exposes that display mode.",
+            draft.prefer60Hz,
+        ) { draft = draft.copy(prefer60Hz = it) }
+        addSwitch(
+            "Game audio",
+            "Enable the game's audio output.",
+            draft.audioEnabled,
+        ) { draft = draft.copy(audioEnabled = it) }
+        addSwitch(
+            "Performance HUD",
+            "Show the native frame and system statistics overlay.",
+            draft.showStats,
+        ) { draft = draft.copy(showStats = it) }
+        addSwitch(
+            "Settings button on the left",
+            "Off keeps the button in the top-right corner.",
+            prefs.gameMenuOnLeft,
+        ) { onMenuPositionChanged(it) }
+
         heading("FULL APP SETTINGS")
-        actionRow("GRAPHICS & PERFORMANCE" to { onOpenSettings(SettingsActivity.TAB_GRAPHICS) },
-            "CONTROLS & AUDIO" to { onOpenSettings(SettingsActivity.TAB_CONTROLS) })
-        actionRow("ADVANCED OPTIONS" to { onOpenSettings(SettingsActivity.TAB_ADVANCED) },
-            "FILES & STORAGE" to onOpenSaveManager)
-        actionRow("DRIVER MANAGER" to onOpenDrivers,
-            "IMPORT SAVE" to onOpenSaveManager)
+        actionRow(
+            "GRAPHICS & PERFORMANCE" to { onOpenSettings(SettingsActivity.TAB_GRAPHICS) },
+            "CONTROLS & AUDIO" to { onOpenSettings(SettingsActivity.TAB_CONTROLS) },
+        )
+        actionRow(
+            "ADVANCED OPTIONS" to { onOpenSettings(SettingsActivity.TAB_ADVANCED) },
+            "FILES & STORAGE" to onOpenSaveManager,
+        )
+        actionRow("DRIVER MANAGER" to onOpenDrivers, "IMPORT SAVE" to onOpenSaveManager)
         content.addView(action(
             "SAVE & RESTART GAME",
-            "Save the selected settings, close this runtime session, and launch PES 2017 again.",
+            "Apply staged options and start a fresh game session.",
             true,
         ) { onSaveRestart(draft) }, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(48),
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(54),
         ).apply { topMargin = dp(4); bottomMargin = dp(8) })
     }
 
     private fun buildGamepad() {
         heading("XBOX 360 GAMEPAD")
-        description("Use the Xbox-style touch controller or connect a physical Bluetooth / USB gamepad.")
-        addSwitch("Xbox 360 button layout", "Classic green A, red B, blue X and yellow Y labels.", draft.xbox360Style) {
-            draft = draft.copy(xbox360Style = it)
-        }
-        addSwitch("On-screen touch controls", "Show the virtual sticks, D-pad, triggers and face buttons.", draft.touchControls) {
-            draft = draft.copy(touchControls = it)
-        }
-        addSwitch("Physical controller input", "Listen for standard Android gamepad and joystick events.", draft.gamepadEnabled) {
-            draft = draft.copy(gamepadEnabled = it)
-        }
-        addSwitch("Controller vibration", "Use haptic feedback where the device supports it.", draft.vibration) {
-            draft = draft.copy(vibration = it)
-        }
-        addSwitch("START button opens app pause menu", "Use the Xbox controller START button to open this app menu.", draft.gamepadPauseEnabled) {
-            draft = draft.copy(gamepadPauseEnabled = it)
-        }
+        description("Use the on-screen Xbox controller or connect a compatible Bluetooth / USB gamepad.")
+        addSwitch(
+            "Xbox 360 button layout",
+            "Green A, red B, blue X and yellow Y legends.",
+            draft.xbox360Style,
+        ) { draft = draft.copy(xbox360Style = it) }
+        addSwitch(
+            "On-screen touch controls",
+            "Show the virtual sticks, D-pad, triggers and face buttons.",
+            draft.touchControls,
+        ) { draft = draft.copy(touchControls = it) }
+        addSwitch(
+            "Physical controller input",
+            "Accept Android gamepad and joystick events.",
+            draft.gamepadEnabled,
+        ) { draft = draft.copy(gamepadEnabled = it) }
+        addSwitch(
+            "Controller vibration",
+            "Use haptic feedback where the device supports it.",
+            draft.vibration,
+        ) { draft = draft.copy(vibration = it) }
+        addSwitch(
+            "START button opens app menu",
+            "Open this panel with the controller START button.",
+            draft.gamepadPauseEnabled,
+        ) { draft = draft.copy(gamepadPauseEnabled = it) }
+
         heading("CONNECTED CONTROLLERS")
         description(controllerDetails())
-        description("BUTTON MAP   A / B / X / Y   ·   LB / RB   ·   LT / RT   ·   LS / RS   ·   D-PAD   ·   START / BACK")
-        content.addView(action("EDIT TOUCH LAYOUT", "Move, resize and hide individual controls.", false, onOpenControls),
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(43)).apply {
-                bottomMargin = dp(7)
-            })
-        content.addView(action("SAVE & RESTART GAME", "Apply the selected controller options to the next run.", true) {
-            onSaveRestart(draft)
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)))
+        description("BUTTONS   A / B / X / Y   ·   LB / RB   ·   LT / RT   ·   LS / RS   ·   D-PAD   ·   START / BACK")
+        content.addView(action(
+            "EDIT TOUCH LAYOUT",
+            "Move, resize and hide individual controls.",
+            false,
+            onOpenControls,
+        ), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(52),
+        ).apply { bottomMargin = dp(8) })
+        content.addView(action(
+            "SAVE & RESTART GAME",
+            "Apply the selected controller options to the next run.",
+            true,
+        ) { onSaveRestart(draft) }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(54),
+        ))
     }
 
     private fun buildDetails() {
         heading("GAME INFORMATION")
-        content.addView(text(gameDetails(), 10f, Color.rgb(217, 228, 240)).apply {
+        content.addView(text(gameDetails(), 10f, secondary).apply {
             typeface = Typeface.MONOSPACE
-            setPadding(dp(9), dp(9), dp(9), dp(9))
-            background = rounded(Color.rgb(10, 19, 31), Color.rgb(47, 65, 87))
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            setPadding(dp(11), dp(10), dp(11), dp(10))
+            background = rounded(Color.rgb(12, 12, 12), border)
+        }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ))
         heading("SUPPORT")
-        content.addView(action("SHARE PERFORMANCE REPORT", "Share live renderer stats and recent logs after reviewing the confirmation.", false, onDiagnostics),
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46)).apply {
-                topMargin = dp(8)
-            })
+        content.addView(action(
+            "SHARE PERFORMANCE REPORT",
+            "Share renderer stats and recent logs after reviewing the confirmation.",
+            false,
+            onDiagnostics,
+        ), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(54),
+        ).apply { topMargin = dp(8) })
     }
 }

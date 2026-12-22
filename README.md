@@ -2,7 +2,7 @@
 
 A research and engineering project for a genuine native Android ARM64 recompilation/port of PES 2017.
 
-> **Current state:** the pinned upstream Android app is integrated through an automated source patch step. The branch adds a fixed-landscape matchday launcher, an app-level in-game session panel, Xbox 360-style touch controls and physical gamepad support, optional FusionHUD telemetry, asset-only patch management, six saved Quick Graphics profiles, live x2 frame-generation control, and shareable diagnostics. Android source/resource compilation previously passed CI run [#51144436969](https://github.com/worstpossibleuserlol/PES2017-Recompiled/actions/runs/51144436969); the new session panel/gamepad changes still require their own CI and device validation. No native runtime build or release APK is claimed.
+> **Current state:** the pinned upstream Android app is integrated through an automated source patch step. The branch adds a fixed-landscape matchday launcher, an app-level in-game session panel with a matte-black, white-text controller UI, D-pad navigation and smooth page transitions, Xbox 360-style touch controls and physical gamepad support, optional FusionHUD telemetry, asset-only patch management, six saved Quick Graphics profiles, live x2 frame-generation control, and shareable diagnostics. Android source/resource compilation previously passed CI run [#51144436969](https://github.com/worstpossibleuserlol/PES2017-Recompiled/actions/runs/51144436969); the new session panel/gamepad changes still require their own CI and device validation. No native runtime build or release APK is claimed.
 
 ## Visual direction
 
