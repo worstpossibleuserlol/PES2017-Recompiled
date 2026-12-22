@@ -292,6 +292,43 @@ def main() -> None:
         "in-app third-party credits",
     )
 
+    # Add a restrained broadcast accent to Settings and explain live frame generation.
+    settings_layout = res / "layout" / "activity_settings.xml"
+    replace_once(
+        settings_layout,
+        '    <include layout="@layout/view_back_bar" />',
+        '''    <include layout="@layout/view_back_bar" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:orientation="horizontal"
+        android:background="@color/pes_line">
+        <View
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@color/pes_red" />
+        <View
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="@color/pes_gold" />
+    </LinearLayout>''',
+        "settings broadcast accent",
+    )
+    replace_once(
+        settings_layout,
+        '                        android:text="@string/frame_gen_hint" />',
+        '''                        android:text="@string/frame_gen_hint" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/framegen_live_hint" />''',
+        "live frame-generation hint",
+    )
+
     # Add FusionHUD's toggle and layout picker next to the existing lightweight HUD levels.
     fusion_hud_anchor = '''                </LinearLayout>
 
@@ -376,6 +413,8 @@ def main() -> None:
 
     # GameActivity: collect real native FPS samples into FusionHUD's shared counter.
     game_activity = source / "GameActivity.kt"
+    framegen_control = source / "FrameGenerationControl.kt"
+    game_diagnostics = source / "GameDiagnostics.kt"
     replace_once(
         game_activity,
         'import androidx.appcompat.widget.SwitchCompat\nimport androidx.core.view.WindowCompat',
@@ -480,7 +519,7 @@ def main() -> None:
                 hint = activity.getString(R.string.qg_profile_name_hint)
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 filters = arrayOf(InputFilter.LengthFilter(GraphicsProfileStore.MAX_NAME_LENGTH))
-                singleLine = true
+                setSingleLine(true)
             }
             AlertDialog.Builder(activity)
                 .setTitle(R.string.qg_profile_save_title)
@@ -573,9 +612,48 @@ def main() -> None:
         "Quick Graphics profile controls",
     )
 
+    # The pinned runtime checks externalFilesDir/framegen_off while a match is running.
+    # This changes only the live request; the saved Settings switch remains the next-run default.
+    replace_once(
+        game_activity,
+        '        NativeBridge.listener = this\n        NativeBridge.nativeInit(',
+        '        FrameGenerationControl.resetForNewSession(this)\n'
+        '        NativeBridge.listener = this\n'
+        '        NativeBridge.nativeInit(',
+        "reset stale live frame-generation override",
+    )
+    replace_once(
+        game_activity,
+        '''        labels.add(getString(R.string.qg_menu) to { _: android.content.DialogInterface ->
+            QuickGraphics.show(this, prefs, onApply = { quit() }, onClose = { goFullscreen() })
+        })
+        labels.add(getString(R.string.hud_menu) to { _: android.content.DialogInterface -> pickHudLevel() })''',
+        '''        labels.add(getString(R.string.qg_menu) to { _: android.content.DialogInterface ->
+            QuickGraphics.show(this, prefs, onApply = { quit() }, onClose = { goFullscreen() })
+        })
+        if (prefs.frameGeneration) {
+            val frameGenerationOff = FrameGenerationControl.isLiveDisabled(this)
+            labels.add(getString(
+                if (frameGenerationOff) R.string.framegen_live_enable else R.string.framegen_live_disable
+            ) to { _: android.content.DialogInterface ->
+                val enabled = frameGenerationOff
+                if (FrameGenerationControl.setLiveEnabled(this, enabled)) {
+                    toast(getString(if (enabled) R.string.framegen_live_enabled else R.string.framegen_live_disabled))
+                } else {
+                    toast(getString(R.string.framegen_live_toggle_failed))
+                }
+            })
+        }
+        labels.add(getString(R.string.diagnostics_share) to { _: android.content.DialogInterface ->
+            GameDiagnostics.share(this, prefs)
+        })
+        labels.add(getString(R.string.hud_menu) to { _: android.content.DialogInterface -> pickHudLevel() })''',
+        "pause menu live frame generation and diagnostics",
+    )
+
     # Copy repository-owned feature sources into the pinned Android app tree.
     overlay_source = root / "upstream-overlay" / "java" / "com" / "pes2017" / "recomp"
-    for name in ("PatchPackManager.kt", "PatchManagerActivity.kt", "GraphicsProfileStore.kt"):
+    for name in ("PatchPackManager.kt", "PatchManagerActivity.kt", "GraphicsProfileStore.kt", "FrameGenerationControl.kt", "GameDiagnostics.kt"):
         origin = overlay_source / name
         if not origin.is_file():
             fail(f"missing feature source: {origin}")
@@ -593,6 +671,10 @@ def main() -> None:
         (manifest, 'android:name=".PatchManagerActivity"'),
         (quick_graphics, 'GraphicsProfileStore.SaveResult'),
         (quick_graphics, 'qg_profile_load'),
+        (game_activity, 'FrameGenerationControl.resetForNewSession(this)'),
+        (game_activity, 'GameDiagnostics.share(this, prefs)'),
+        (framegen_control, 'framegen_off'),
+        (game_diagnostics, 'nativeEngineReport()'),
     ]
     for path, token in required:
         if token not in path.read_text(encoding="utf-8"):
@@ -602,6 +684,7 @@ def main() -> None:
     print("  - all activities locked to landscape")
     print("  - optional FusionHUD (six layouts, persisted size/lock/position)")
     print("  - user-supplied asset-only patch packs with SHA-256 checks and rollback")
+    print("  - named graphics profiles, live x2 frame-generation control and shareable diagnostics")
     print("  - pinned upstream activity/runtime logic retained")
 
 
