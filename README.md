@@ -17,6 +17,10 @@ A research and engineering project investigating a genuine native Android ARM64 
 
 Android ARM64 is the intended deployment platform. The source platform and executable variant are **not yet fixed**. The first milestone is to identify and characterize the exact PES 2017 build to be supported. A recompilation pipeline cannot be responsibly designed before that evidence exists.
 
+## Upstream research
+
+See [docs/UPSTREAM_RESOURCES.md](docs/UPSTREAM_RESOURCES.md) for an assessment of Xenia and Xendroid+. They are valuable Xbox 360 and Android-emulation references, but an implementation based on either would be an **emulator port**, not a standalone PES-specific native recompile. No upstream code has been imported.
+
 ## Planned work
 
 1. Source-build and executable-format inventory.
@@ -33,6 +37,7 @@ Android ARM64 is the intended deployment platform. The source platform and execu
 - `docs/TECHNICAL_STATUS.md` — current evidence, unknowns, and go/no-go gates.
 - `docs/ARCHITECTURE.md` — architecture decision record (to be populated after audit).
 - `docs/TESTING.md` — validation strategy.
+- `docs/UPSTREAM_RESOURCES.md` — external projects and integration assessment.
 - `third_party/README.md` — dependency and licensing policy.
 
 ## Current verification
