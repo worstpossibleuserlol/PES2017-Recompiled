@@ -21,6 +21,8 @@ Android ARM64 is the intended deployment platform. The source platform and execu
 
 A PES 2017-specific Xbox 360 → Android ARM64 recompilation project already exists: [dzakyraf/pes2017-recomp](https://github.com/dzakyraf/pes2017-recomp). Its public documentation reports an XenonRecomp → C++ → Android NDK pipeline and partial on-device gameplay. See [docs/EXISTING_IMPLEMENTATION_AUDIT.md](docs/EXISTING_IMPLEMENTATION_AUDIT.md) for the reported progress, unresolved items, exact supported game edition, licensing implications, and the limits of what we independently verified. We have not forked, imported, built, or tested that code.
 
+The source-level follow-up is in [docs/UPSTREAM_SOURCE_AUDIT.md](docs/UPSTREAM_SOURCE_AUDIT.md). It reviews the upstream Vulkan renderer, Android driver path, device tiers, and frame-generation caveats. It confirms that the custom Turnip path is Adreno-oriented; Mali-G610 must use the system Vulkan driver as its baseline. This remains a source audit, not a Mali device test.
+
 ## Android optimization
 
 See [docs/ANDROID_OPTIMIZATION_PLAN.md](docs/ANDROID_OPTIMIZATION_PLAN.md) for a staged plan covering repeatable profiling, graphics scaling, Mali Vulkan validation, CPU/recompiler tuning, memory/cache behavior, and frame pacing. It explicitly separates upstream-reported results from tests still required on Mali-G610. No optimization code has been imported or claimed as working.
@@ -46,6 +48,7 @@ See [docs/UPSTREAM_RESOURCES.md](docs/UPSTREAM_RESOURCES.md) for an assessment o
 - `docs/TESTING.md` — validation strategy.
 - `docs/UPSTREAM_RESOURCES.md` — external projects and integration assessment.
 - `docs/EXISTING_IMPLEMENTATION_AUDIT.md` — audit of the existing PES-specific Android recompilation project.
+- `docs/UPSTREAM_SOURCE_AUDIT.md` — source-level review of Vulkan, Mali, Android driver, and frame-generation behavior.
 - `docs/ANDROID_OPTIMIZATION_PLAN.md` — staged Android performance and stability plan.
 - `third_party/README.md` — dependency and licensing policy.
 
