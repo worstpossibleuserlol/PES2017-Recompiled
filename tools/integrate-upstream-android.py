@@ -458,13 +458,13 @@ def main() -> None:
     quick_graphics = source / "QuickGraphics.kt"
     replace_once(
         quick_graphics,
-        "import android.widget.CompoundButton\\n",
-        "import android.text.InputFilter\\n"
-        "import android.text.InputType\\n"
-        "import android.widget.Button\\n"
-        "import android.widget.CompoundButton\\n"
-        "import android.widget.EditText\\n"
-        "import android.widget.Toast\\n",
+        "import android.widget.CompoundButton\n",
+        "import android.text.InputFilter\n"
+        "import android.text.InputType\n"
+        "import android.widget.Button\n"
+        "import android.widget.CompoundButton\n"
+        "import android.widget.EditText\n"
+        "import android.widget.Toast\n",
         "graphics profile imports",
     )
     profile_controls = '''        column.addView(label(activity.getString(R.string.qg_profiles)))
