@@ -39,6 +39,17 @@
     <string name="qg_profile_invalid">Enter a valid name of 1–32 characters.</string>
     <string name="qg_profile_delete_confirm">Delete the saved profile “%1$s”?</string>
     <string name="qg_profile_storage_error">Could not save the graphics profile.</string>
+    <string name="framegen_live_enable">Resume optical-flow x2 frame generation</string>
+    <string name="framegen_live_disable">Suspend optical-flow x2 frame generation</string>
+    <string name="framegen_live_enabled">x2 frame generation resumed. The renderer will use it when the frame/display cadence matches.</string>
+    <string name="framegen_live_disabled">x2 frame generation suspended for this run. Real frames continue normally.</string>
+    <string name="framegen_live_toggle_failed">Could not change the live frame-generation override.</string>
+    <string name="framegen_live_hint">During a match, use Pause → Suspend/Resume x2 frame generation for a live A/B check. The renderer only generates when the game runs at half the display refresh rate; this is not native 60 FPS simulation.</string>
+    <string name="diagnostics_share">Share performance report</string>
+    <string name="diagnostics_share_title">Share game diagnostics?</string>
+    <string name="diagnostics_share_message">The report includes device and renderer information, a performance snapshot, engine settings and recent game logs. Known game/app paths are redacted. Review the report before sending it.</string>
+    <string name="diagnostics_subject">PES 2017 Recompiled performance report</string>
+    <string name="diagnostics_chooser">Share diagnostics</string>
     <string name="section_open_source">Open-source credits</string>
     <string name="third_party_credits">FusionHUD © The412Banner — https://github.com/The412Banner/FusionHUD. GPL-3.0 with an additional §7(b) attribution requirement. The upstream notices and per-file headers are retained.</string>
 </resources>
