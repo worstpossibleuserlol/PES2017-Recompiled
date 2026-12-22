@@ -5,13 +5,19 @@ on:
     branches: [main]
     paths:
       - "ui/android-res/**"
+      - "upstream-overlay/**"
       - "tools/apply-ui-overlay.sh"
+      - "tools/integrate-upstream-android.py"
+      - "vendor/fusionhud"
       - ".github/workflows/android-ui-integration.yml"
       - ".gitmodules"
   pull_request:
     paths:
       - "ui/android-res/**"
+      - "upstream-overlay/**"
       - "tools/apply-ui-overlay.sh"
+      - "tools/integrate-upstream-android.py"
+      - "vendor/fusionhud"
       - ".github/workflows/android-ui-integration.yml"
       - ".gitmodules"
   workflow_dispatch:
