@@ -1,3 +1,6 @@
 [submodule "vendor/pes2017-recomp"]
 	path = vendor/pes2017-recomp
 	url = https://github.com/dzakyraf/pes2017-recomp.git
+[submodule "vendor/fusionhud"]
+	path = vendor/fusionhud
+	url = https://github.com/The412Banner/FusionHUD.git
