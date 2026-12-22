@@ -36,6 +36,8 @@ internal object PatchPackManager {
     private fun patchRoot(context: Context) = File(context.filesDir, "patches")
     private fun activeFile(context: Context) = File(patchRoot(context), "active.json")
 
+    fun hasActive(context: Context): Boolean = readActive(context) != null
+
     fun status(context: Context): String {
         val active = readActive(context)
         if (active != null) {
