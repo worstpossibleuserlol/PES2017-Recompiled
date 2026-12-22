@@ -22,7 +22,7 @@ class PatchManagerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_patches)
-        findViewById<Button>(R.id.patch_back).setOnClickListener { finish() }
+        findViewById<Button>(R.id.back_button).setOnClickListener { finish() }
         status = findViewById(R.id.patch_status)
         importButton = findViewById(R.id.patch_import)
         restoreButton = findViewById(R.id.patch_restore)
@@ -46,7 +46,7 @@ class PatchManagerActivity : AppCompatActivity() {
     }
 
     private fun getSharedActiveState(): Boolean =
-        PatchPackManager.status(this).startsWith("Active patch:")
+        PatchPackManager.hasActive(this)
 
     private fun importPatch(uri: android.net.Uri) {
         setBusy(true)
