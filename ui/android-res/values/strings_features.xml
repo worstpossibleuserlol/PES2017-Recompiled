@@ -23,4 +23,7 @@
     <string name="patch_restore_confirm">The files changed by the active patch pack will be restored from the backups made before installation. New files from the pack will be removed.</string>
     <string name="patch_safety">Data-only patch packs are supported. Each file is checked against its SHA-256 and staged before installation. Original files are backed up and can be restored. Executables, libraries and default.xex are blocked. Only one patch pack can be active at a time; restore it before applying another.</string>
     <string name="patch_manifest_help">A ZIP must contain patch.json at its root and each declared payload file. Every file entry requires source, target and sha256.</string>
+
+    <string name="section_open_source">Open-source credits</string>
+    <string name="third_party_credits">FusionHUD © The412Banner — https://github.com/The412Banner/FusionHUD. GPL-3.0 with an additional §7(b) attribution requirement. The upstream notices and per-file headers are retained.</string>
 </resources>
