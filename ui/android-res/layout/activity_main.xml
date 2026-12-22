@@ -7,7 +7,7 @@
     android:background="@drawable/bg_home_base">
 
     <ImageView
-        android:layout_width="58%"
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="end"
         android:src="@drawable/launcher_stadium"
@@ -281,7 +281,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="ANDROID  /  ARM64  /  VULKAN RUNTIME"
+                    android:text="ANDROID  /  ARM64  /  MATCHDAY CLIENT"
                     android:textColor="@color/pitch_muted"
                     android:textSize="9sp"
                     android:fontFamily="sans-serif-medium"
