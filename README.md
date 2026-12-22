@@ -2,7 +2,7 @@
 
 A research and engineering project for a genuine native Android ARM64 recompilation/port of PES 2017.
 
-> **Current state:** the pinned upstream Android app is integrated through an automated source patch step. The branch adds a fixed-landscape matchday launcher, an optional FusionHUD telemetry overlay, and a user-supplied asset-only patch manager. The Android app and FusionHUD Kotlin/resource compilation passed CI; no release APK or device gameplay result is claimed.
+> **Current state:** the pinned upstream Android app is integrated through an automated source patch step. The branch adds a fixed-landscape matchday launcher, optional FusionHUD telemetry, asset-only patch management with integrity-safe restore, six saved Quick Graphics profiles, live x2 frame-generation suspend/resume, and shareable diagnostics. Android source/resource compilation passed CI run [#51144436969](https://github.com/worstpossibleuserlol/PES2017-Recompiled/actions/runs/51144436969). No native runtime build, release APK, or device gameplay result is claimed.
 
 ## Visual direction
 
@@ -35,7 +35,7 @@ The PES-specific source project is [dzakyraf/pes2017-recomp](https://github.com/
 
 ## Build integration
 
-The repository's .github/workflows/android-ui-integration.yml checks out both pinned submodules, applies ui/android-res/, patches the checked-out upstream app using tools/integrate-upstream-android.py, then compiles the Android app and FusionHUD dependency. The latest integration run passed: [GitHub Actions #51121053588](https://github.com/worstpossibleuserlol/PES2017-Recompiled/actions/runs/51121053588). The source integration script fails closed if the pinned revisions or expected code anchors change.
+The repository's .github/workflows/android-ui-integration.yml checks out both pinned submodules, applies ui/android-res/, patches the checked-out upstream app using tools/integrate-upstream-android.py, then compiles the Android app and FusionHUD dependency. The latest source/resource compilation passed: [GitHub Actions #51144436969](https://github.com/worstpossibleuserlol/PES2017-Recompiled/actions/runs/51144436969). The source integration script fails closed if the pinned revisions or expected code anchors change.
 
 For local development, initialize submodules and run:
 
