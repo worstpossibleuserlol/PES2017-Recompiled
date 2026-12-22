@@ -14,6 +14,7 @@
 - Quick Graphics supports up to six named profiles stored in app-private preferences, with save/load/delete and the existing Apply & restart handoff.
 - The in-game pause menu can suspend/resume the pinned runtime's optical-flow x2 frame generation live using its documented external-files override.
 - The running game can create a shareable diagnostics report with live performance stats, renderer/engine status and redacted recent logs.
+- The launcher now includes compact ARM64/Vulkan/x2 capability tags, and Settings has a restrained red/gold broadcast accent.
 - FusionHUD attribution is retained in source headers, project documentation and an in-app settings credits panel.
 
 ## Existing upstream systems retained
@@ -22,7 +23,7 @@ Device presets, render scaling, FSR, MSAA, built-in x2 frame generation, frame-r
 
 ## Validation gates
 
-Latest CI evidence: [run 51121053588](https://github.com/worstpossibleuserlol/PES2017-Recompiled/actions/runs/51121053588) — successful submodule checkout, feature integration, FusionHUD library compilation and app Kotlin/resource compilation.
+Latest CI evidence: [run 51144436969](https://github.com/worstpossibleuserlol/PES2017-Recompiled/actions/runs/51144436969) — successful pinned submodule checkout, resource/source integration, and Gradle Android app + FusionHUD Kotlin/resource compilation. This verifies the live frame-generation menu control and diagnostics compile; it does not validate gameplay behavior or native Vulkan performance.
 
 | Area | Required evidence | Current status |
 |---|---|---|
@@ -41,7 +42,7 @@ The pinned runtime currently exposes its own optional optical-flow x2 path. Zero
 
 ## Current blockers
 
-1. Android/Kotlin integration workflow passed for feature commit d9706fceb9c4c5e614c2fb69a45b9c0d2cf8a6ed (run 51121053588). The Gradle task compiled the app Kotlin and FusionHUD module successfully.
+1. Android/Kotlin integration workflow passed for source/resource commit 4ee17f0cb8cdd379e71e5e3b77151c6f78d80ed4 (run 51144436969). Later commits on main only update documentation. The Gradle task compiled the app Kotlin and FusionHUD module successfully.
 2. Native ARM64 runtime build and packaging have not been reproduced by this top-level project.
 3. No supported game input has been analyzed or used for a native build.
 4. No physical-device launch, gameplay, patch rollback or FusionHUD interaction test has been performed.
