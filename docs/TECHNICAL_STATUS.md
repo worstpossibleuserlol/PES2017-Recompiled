@@ -19,6 +19,8 @@ Device presets, render scaling, FSR, MSAA, built-in x2 frame generation, frame-r
 
 ## Validation gates
 
+Latest CI evidence: [run 51121053588](https://github.com/worstpossibleuserlol/PES2017-Recompiled/actions/runs/51121053588) — successful submodule checkout, feature integration, FusionHUD library compilation and app Kotlin/resource compilation.
+
 | Area | Required evidence | Current status |
 |---|---|---|
 | Submodules | Both exact pinned commits checked out recursively | CI check |
@@ -36,7 +38,7 @@ The pinned runtime currently exposes its own optional optical-flow x2 path. Zero
 
 ## Current blockers
 
-1. Android/Kotlin integration workflow must complete successfully for the current feature commit.
+1. Android/Kotlin integration workflow passed for feature commit d9706fceb9c4c5e614c2fb69a45b9c0d2cf8a6ed (run 51121053588). The Gradle task compiled the app Kotlin and FusionHUD module successfully.
 2. Native ARM64 runtime build and packaging have not been reproduced by this top-level project.
 3. No supported game input has been analyzed or used for a native build.
 4. No physical-device launch, gameplay, patch rollback or FusionHUD interaction test has been performed.
