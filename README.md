@@ -23,6 +23,8 @@ A PES 2017-specific Xbox 360 → Android ARM64 recompilation project already exi
 
 The source-level follow-up is in [docs/UPSTREAM_SOURCE_AUDIT.md](docs/UPSTREAM_SOURCE_AUDIT.md). It reviews the upstream Vulkan renderer, Android driver path, device tiers, and frame-generation caveats. It confirms that the custom Turnip path is Adreno-oriented; Mali-G610 must use the system Vulkan driver as its baseline. This remains a source audit, not a Mali device test.
 
+The build/dependency review is in [docs/UPSTREAM_BUILD_AUDIT.md](docs/UPSTREAM_BUILD_AUDIT.md). It records the pinned Android toolchain and vendored dependencies, the exact game-input requirement, GPL-3.0-only licensing, and a reproducibility concern: the public v0.2.0 release notes describe an APK built with uncommitted source changes.
+
 ## Android optimization
 
 See [docs/ANDROID_OPTIMIZATION_PLAN.md](docs/ANDROID_OPTIMIZATION_PLAN.md) for a staged plan covering repeatable profiling, graphics scaling, Mali Vulkan validation, CPU/recompiler tuning, memory/cache behavior, and frame pacing. It explicitly separates upstream-reported results from tests still required on Mali-G610. No optimization code has been imported or claimed as working.
@@ -49,6 +51,7 @@ See [docs/UPSTREAM_RESOURCES.md](docs/UPSTREAM_RESOURCES.md) for an assessment o
 - `docs/UPSTREAM_RESOURCES.md` — external projects and integration assessment.
 - `docs/EXISTING_IMPLEMENTATION_AUDIT.md` — audit of the existing PES-specific Android recompilation project.
 - `docs/UPSTREAM_SOURCE_AUDIT.md` — source-level review of Vulkan, Mali, Android driver, and frame-generation behavior.
+- `docs/UPSTREAM_BUILD_AUDIT.md` — upstream toolchain, dependency, licensing, and release reproducibility review.
 - `docs/ANDROID_OPTIMIZATION_PLAN.md` — staged Android performance and stability plan.
 - `third_party/README.md` — dependency and licensing policy.
 
