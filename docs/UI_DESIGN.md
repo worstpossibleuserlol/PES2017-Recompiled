@@ -9,7 +9,8 @@ The launcher uses a football-game matchday presentation rather than a generic ut
 - Warm gold for selected-entry trim and matchday details.
 - Condensed, italic, all-caps sports typography.
 - Original vector artwork: floodlights, stands, pitch markings, a generic player silhouette and a match ball. No official PES logo, player likeness, or extracted game artwork is included.
-- Layered stadium backdrop, menu framing, info panel, matchday heading and broadcast-style footer strip.
+- Layered stadium backdrop, menu framing, info panel, matchday heading, compact ARM64/Vulkan/optical-flow capability tags and broadcast-style footer strip.
+- Settings uses a restrained red/gold broadcast divider rather than a full dark-theme overhaul; the original compact utility layout remains intact.
 - No glassmorphism, chatbot motifs, AI labels, or oversized gradient cards.
 
 ## Orientation and layouts
