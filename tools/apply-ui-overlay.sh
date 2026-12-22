@@ -29,8 +29,9 @@ for id in status footer play install select_folder entry_updates entry_quit \
           detail_title detail_text version_tag direct_launch_switch driver settings log; do
   grep -Fq "R.id.$id" "$MAIN_SOURCE" || fail "upstream launcher no longer uses expected view ID: $id"
   grep -Fq "android:id=\"@+id/$id\"" "$OVERLAY/layout/activity_main.xml" || \
-    grep -Fq "android:id=\"@+id/$id\"" "$OVERLAY/layout-port/activity_main.xml" || \
-    fail "UI overlay is missing required view ID: $id"
+    fail "landscape UI overlay is missing required view ID: $id"
+  grep -Fq "android:id=\"@+id/$id\"" "$OVERLAY/layout-port/activity_main.xml" || \
+    fail "portrait UI overlay is missing required view ID: $id"
 done
 
 for name in play entry_select_folder entry_install entry_settings graphics_driver \
@@ -48,7 +49,7 @@ while IFS= read -r color_name; do
   [[ -n "$color_name" ]] || continue
   grep -Fq "name=\"$color_name\"" "$OVERLAY/values/colors.xml" || \
     fail "overlay colors.xml would remove upstream color: $color_name"
-done < <(grep -oE 'name="[A-Za-z0-9_]+" ' "$COLORS" | sed -E 's/name="([^"]+)" .*/\1/')
+done < <(grep -oE 'name="[A-Za-z0-9_]+"' "$COLORS" | sed -E 's/name="([^"]+)"/\1/')
 
 # Apply all tracked resource overrides into the real Android app module.
 while IFS= read -r -d '' source_file; do
