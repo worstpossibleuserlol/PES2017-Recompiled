@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matchday menu selector: gold ring and red centre. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="18dp" android:height="18dp">
+        <shape android:shape="oval">
+            <solid android:color="#1A071421" />
+            <stroke android:width="2dp" android:color="@color/pitch_gold" />
+        </shape>
+    </item>
+    <item android:width="7dp" android:height="7dp" android:gravity="center">
+        <shape android:shape="oval"><solid android:color="@color/pitch_red" /></shape>
+    </item>
+</layer-list>

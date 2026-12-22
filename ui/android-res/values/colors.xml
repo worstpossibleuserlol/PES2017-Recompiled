@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Preserve the upstream palette for its existing settings and utility screens. -->
+    <color name="launcher_background">#FFFFFF</color>
+    <color name="pes_page">#FFFFFF</color>
+    <color name="pes_navy">#0A1B45</color>
+    <color name="pes_blue">#004D98</color>
+    <color name="pes_red">#DC0014</color>
+    <color name="pes_garnet">#A50044</color>
+    <color name="pes_gold">#EDBB00</color>
+    <color name="pes_panel">#F2F4F8</color>
+    <color name="pes_row">#FFFFFF</color>
+    <color name="pes_line">#C9D1DE</color>
+    <color name="pes_text">#0A1B45</color>
+    <color name="pes_muted">#5D6B86</color>
+    <color name="pes_on_dark">#FFFFFF</color>
+
+    <!-- Home screen only: night stadium, pitch green and broadcast red. -->
+    <color name="pitch_background">#071421</color>
+    <color name="pitch_surface">#0D2030</color>
+    <color name="pitch_surface_alt">#132B3D</color>
+    <color name="pitch_blue">#1B6EA8</color>
+    <color name="pitch_red">#D9233B</color>
+    <color name="pitch_red_dark">#831B31</color>
+    <color name="pitch_gold">#E7C66E</color>
+    <color name="pitch_green">#176447</color>
+    <color name="pitch_green_light">#398A5D</color>
+    <color name="pitch_text">#F5F7F9</color>
+    <color name="pitch_muted">#A9B7C2</color>
+    <color name="pitch_line">#527184</color>
+</resources>

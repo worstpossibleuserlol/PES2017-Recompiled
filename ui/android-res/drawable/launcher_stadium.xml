@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original non-branded stadium illustration; no game art or real athlete likeness. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="720dp" android:height="1280dp"
+    android:viewportWidth="720" android:viewportHeight="1280">
+    <path android:fillColor="#071421" android:pathData="M0,0 H720 V1280 H0 Z" />
+    <path android:fillColor="#10283A" android:pathData="M0,180 L720,100 V835 L0,925 Z" />
+    <path android:fillColor="#1A3446" android:pathData="M0,285 L720,205 V510 L0,625 Z" />
+    <path android:fillColor="#233F51" android:strokeColor="#5E8297" android:strokeWidth="5"
+        android:pathData="M0,300 L720,220 M0,365 L720,285 M0,430 L720,350 M0,495 L720,415" />
+    <path android:fillColor="#1C3547" android:strokeColor="#58788B" android:strokeWidth="3"
+        android:pathData="M0,540 L720,460 M0,590 L720,510 M0,640 L720,560 M40,270 L40,645 M160,255 L160,625 M280,240 L280,605 M400,225 L400,585 M520,210 L520,565 M640,195 L640,545" />
+    <path android:fillColor="#22FFFFFF" android:pathData="M55,90 L325,675 L0,760 Z" />
+    <path android:fillColor="#18FFFFFF" android:pathData="M660,75 L400,670 L720,760 Z" />
+    <path android:fillColor="#D7E8F2" android:pathData="M35,92 m-18,0 a18,18 0,1 0,36 0 a18,18 0,1 0,-36 0" />
+    <path android:fillColor="#D7E8F2" android:pathData="M684,74 m-18,0 a18,18 0,1 0,36 0 a18,18 0,1 0,-36 0" />
+    <path android:fillColor="#4C7186" android:pathData="M0,700 L720,620 V850 L0,930 Z" />
+    <path android:fillColor="#0D6045" android:pathData="M0,820 L720,735 V1280 H0 Z" />
+    <path android:fillColor="#0E704E" android:pathData="M0,950 L720,865 V1010 L0,1095 Z" />
+    <path android:fillColor="#0B563F" android:pathData="M0,1110 L720,1025 V1160 L0,1245 Z" />
+    <path android:fillColor="#5BA77C" android:strokeColor="#B5DFC7" android:strokeWidth="3"
+        android:pathData="M0,820 L720,735 M360,777 L360,1280" />
+    <path android:fillColor="#00000000" android:strokeColor="#C6E6D2" android:strokeWidth="3"
+        android:pathData="M0,1005 L720,920 M0,820 L0,1280 L720,1280 L720,735 M185,900 L535,860 L535,1260 L185,1280 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#C6E6D2" android:strokeWidth="3"
+        android:pathData="M275,890 C280,1000 440,980 445,875" />
+    <path android:fillColor="#0A1C2B" android:strokeColor="#E5EEF4" android:strokeWidth="4"
+        android:pathData="M555,930 m-58,0 a58,58 0,1 0,116 0 a58,58 0,1 0,-116 0" />
+    <!-- Generic player silhouette. -->
+    <path android:fillColor="#D9B091" android:pathData="M482,480 m-26,0 a26,26 0,1 0,52 0 a26,26 0,1 0,-52 0" />
+    <path android:fillColor="#EAF0F4" android:pathData="M462,508 L503,508 L524,574 L494,625 L440,613 L437,555 Z" />
+    <path android:fillColor="#D9233B" android:pathData="M462,508 L483,508 L492,616 L469,620 L451,552 Z" />
+    <path android:fillColor="#F0C6A3" android:pathData="M444,532 L430,548 L390,614 L369,602 L411,527 L430,515 Z" />
+    <path android:fillColor="#EAF0F4" android:pathData="M502,527 L520,539 L558,602 L540,618 L493,565 Z" />
+    <path android:fillColor="#10283A" android:pathData="M442,610 L495,619 L510,694 L451,714 L418,674 Z" />
+    <path android:fillColor="#D9B091" android:pathData="M452,702 L477,711 L442,808 L398,879 L374,865 L405,784 Z" />
+    <path android:fillColor="#EAF0F4" android:pathData="M374,850 L400,864 L383,890 L351,895 L340,881 Z" />
+    <path android:fillColor="#D9B091" android:pathData="M489,699 L510,686 L542,774 L603,832 L584,856 L514,814 L480,747 Z" />
+    <path android:fillColor="#D9233B" android:pathData="M579,840 L607,832 L627,854 L617,870 L582,866 Z" />
+    <path android:fillColor="#F5F7F9" android:strokeColor="#10283A" android:strokeWidth="4"
+        android:pathData="M624,917 m-37,0 a37,37 0,1 0,74 0 a37,37 0,1 0,-74 0" />
+    <path android:fillColor="#10283A"
+        android:pathData="M624,890 L640,902 L634,921 L614,921 L608,901 Z M592,916 L607,905 L614,921 L604,938 L588,932 Z M647,915 L660,922 L652,941 L635,938 L634,921 Z" />
+</vector>
