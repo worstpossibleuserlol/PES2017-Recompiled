@@ -1,43 +1,43 @@
 # Technical status
 
-**Phase:** 0 — source and feasibility audit  
+**Phase:** 1 — pinned upstream integration and Android UI validation  
 **Deployment intent:** Android ARM64  
-**Playable status:** Not playable; no runtime exists yet.
+**Playable status in this repository:** Not independently verified; no APK produced by this project branch.
 
 ## Facts established
 
-- The project is a fresh repository.
-- Android ARM64 is the intended deployment platform.
-- The exact source executable and source platform have not been confirmed.
-- No original game executable, symbols, SDK headers, or legally supplied data have been inspected in this repository.
-- No CPU translation, API compatibility, graphics translation, or game boot has been demonstrated.
+- This repository pins the existing PES 2017 Xbox 360 → Android ARM64 recompilation source as a Git submodule.
+- The upstream app contains an Android launcher, Kotlin activity wiring, install flow, settings, driver management and native runtime integration.
+- The upstream-supported input is the Xbox 360 Europe release's `default.xex`; other regions/platform editions must not be assumed compatible.
+- The branch contains a custom PES 2017 matchday resource overlay with landscape and portrait layouts.
+- The Android UI integration workflow applies the overlay to the pinned app source and compiles the Android launcher/resource pipeline.
+- No proprietary game executable, assets, symbols or user game data are committed here.
 
-## Required evidence before implementation
+## Required evidence before claiming a playable build
 
 | Area | Required evidence | Gate |
 |---|---|---|
-| Executable | Exact release/build, container format, entry points, relocation/import data | Identify executable |
-| CPU | Instruction set, ABI, calling convention, exception/unwind behavior | Choose native recompilation or another honestly named approach |
-| Platform APIs | File, memory, threading, synchronization, networking, audio, input, timing | Define compatibility boundary |
-| Graphics | API, shader format, resource model, synchronization, presentation | Select renderer/translation strategy |
-| Assets | File formats, compression, streaming, legal data path | Demonstrate safe loading |
-| Validation | Known-good reference behaviors and repeatable tests | Establish correctness baseline |
+| Source | Exact pinned upstream commit and dependency revisions | Reproducible checkout |
+| Android UI | Overlay contract checks and Gradle resource/Kotlin compilation | Launcher compiles |
+| Native runtime | Clean ARM64 native build from the pinned source | Native library builds |
+| Game data | Supported user-owned game input, hashed locally and not committed | Installer accepts input |
+| Device | Startup, install, match render, audio, input, saves and thermal behavior | Real-device validation |
+| Performance | Repeatable frame-time, memory and temperature measurements | Mali-G610 baseline |
 
 ## Non-negotiable distinction
 
-A launcher, emulator wrapper, Wine/Winlator configuration, cloud-streaming client, or remake is not a recompilation. If the evidence shows that a true recompile is infeasible with available inputs, document that result rather than silently substituting another approach.
+A launcher or UI compiling successfully does not prove that the native runtime builds or that a match is playable. Do not report a successful APK, native build, or gameplay test without the corresponding evidence.
 
 ## Current blockers
 
-1. No exact supported PES 2017 executable variant has been identified.
-2. No executable analysis has been performed.
-3. No platform/API dependency inventory exists.
-4. No native runtime or Android app implementation exists.
+1. No APK from this repository branch has been packaged or installed.
+2. No clean native build has been completed from the pinned source in this environment.
+3. No supported game input has been analyzed or supplied to the build process.
+4. No physical-device gameplay validation or Mali-G610 profiling has been performed.
 
 ## Next engineering actions
 
-1. Confirm and document the exact source release and platform.
-2. Obtain a lawful analysis input and record its hashes and provenance without committing proprietary bytes.
-3. Build read-only executable inspection tools and tests.
-4. Produce a source architecture report with evidence.
-5. Make an explicit architecture decision before writing a runtime.
+1. Run and inspect the Android UI integration workflow.
+2. Reproduce the ARM64 native build using the exact supported input and upstream build procedure.
+3. Verify match rendering, sound, input and saves on a real device.
+4. Establish the Mali-G610 performance baseline before tuning.
