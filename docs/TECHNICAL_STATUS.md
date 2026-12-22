@@ -15,7 +15,9 @@
 - The in-game pause menu can suspend/resume the pinned runtime's optical-flow x2 frame generation live using its documented external-files override.
 - The running game can create a shareable diagnostics report with live performance stats, renderer/engine status and redacted recent logs.
 - The launcher includes compact ARM64/Vulkan/x2 capability tags, and Settings has a restrained red/gold broadcast accent.
-- **New session panel:** medium-size gear button at upper-right by default, optional upper-left placement, separate app-level pause/resume, Main Menu return, Exit Game, session settings, game details, diagnostics, full settings, save manager and driver manager entry points.
+- **New session panel:** restrained black/white/red styling, smooth page transitions, D-pad focus feedback, app-level pause/resume, Main Menu return, Exit Game, staged settings, game details, diagnostics, full settings, save manager and driver manager entry points.
+- **Controller utility:** the Xbox 360 page can refresh the connected USB/Bluetooth controller list without leaving the paused session.
+- **Launcher icon:** supplied PES 2017 artwork is installed as legacy and adaptive launcher resources, preserving the source artwork in the legacy variant.
 - **Xbox 360 controls:** new preferences default to Xbox ABXY legends; existing saved PlayStation legends remain respected. Existing Android physical gamepad mapping is retained, with connected-device details and optional START-to-app-pause.
 - **Settings handoff:** full Settings, Driver Manager and Controls Editor return typed preference snapshots to the paused game process. Save & Restart forwards the complete snapshot to the launcher.
 - **Save safety:** the Save Manager handoff stops the game process and waits for it to disappear before opening the existing save backup/restore screen.

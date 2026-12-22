@@ -267,7 +267,7 @@ internal class GameSessionPanel(
                 setOnClickListener { selectPage(index) }
                 addFocusFeedback(this)
                 setOnFocusChangeListener { view, focused ->
-                    tab.setTextColor(if (focused || page == index) white else secondary)
+                    (view as? TextView)?.setTextColor(if (focused || page == index) white else secondary)
                     view.animate().cancel()
                     view.animate()
                         .scaleX(if (focused) 1.015f else 1f)
@@ -369,10 +369,12 @@ internal class GameSessionPanel(
         })
     }
 
-    private fun description(value: String) {
-        content.addView(text(value, 11f, secondary).apply {
+    private fun description(value: String): TextView {
+        val label = text(value, 11f, secondary).apply {
             setPadding(dp(4), dp(2), dp(4), dp(9))
-        })
+        }
+        content.addView(label)
+        return label
     }
 
     private fun action(
@@ -573,7 +575,15 @@ internal class GameSessionPanel(
         ) { draft = draft.copy(gamepadPauseEnabled = it) }
 
         heading("CONNECTED CONTROLLERS")
-        description(controllerDetails())
+        val connectedControllerInfo = description(controllerDetails())
+        content.addView(action(
+            "REFRESH CONNECTED DEVICES",
+            "Rescan USB and Bluetooth gamepads.",
+            false,
+        ) { connectedControllerInfo.text = controllerDetails() }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(42),
+        ).apply { bottomMargin = dp(7) })
         description("BUTTONS   A / B / X / Y   ·   LB / RB   ·   LT / RT   ·   LS / RS   ·   D-PAD   ·   START / BACK")
         content.addView(action(
             "EDIT TOUCH LAYOUT",

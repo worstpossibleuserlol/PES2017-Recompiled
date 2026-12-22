@@ -51,11 +51,70 @@ jobs:
           packages: platform-tools
 
       - name: Install compile SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1"
 
       - name: Integrate matchday UI into Android app source
         run: ./tools/apply-ui-overlay.sh
 
+      - name: Verify launcher icon resources
+        run: |
+          test -s ui/android-res/mipmap-nodpi/ic_launcher.webp
+          test -s ui/android-res/mipmap-nodpi/ic_launcher_round.webp
+          test -s ui/android-res/mipmap-nodpi/ic_launcher_foreground.webp
+          test -s ui/android-res/mipmap-anydpi-v26/ic_launcher.xml
+          test -s ui/android-res/mipmap-anydpi-v26/ic_launcher_round.xml
+
       - name: Compile Android resources and launcher Kotlin
         working-directory: vendor/pes2017-recomp/android
         run: chmod +x ./gradlew && ./gradlew --no-daemon :app:compileDebugSources
+
+      - name: Check for generated PPC guest sources
+        id: native
+        working-directory: vendor/pes2017-recomp/android
+        shell: bash
+        run: |
+          if compgen -G "../ppc/ppc_recomp.*.cpp" >/dev/null &&
+             test -s ../ppc/ppc_func_mapping.cpp &&
+             test -s ../ppc/stubs_generated.cpp; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## APK not emitted"
+              echo
+              echo "The Android UI/Kotlin source check passed, but the generated PPC guest sources are absent."
+              echo "A full native ARM64 APK requires the generated `ppc/` translation units from the legally supplied, supported PES 2017 Xbox 360 executable."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Build ARM64 debug APK
+        if: steps.native.outputs.available == 'true'
+        working-directory: vendor/pes2017-recomp/android
+        run: chmod +x ./gradlew && ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify APK contents
+        if: steps.native.outputs.available == 'true'
+        working-directory: vendor/pes2017-recomp/android
+        run: |
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$apk"
+          python3 - "$apk" <<'PY'
+          import sys
+          import zipfile
+
+          apk = sys.argv[1]
+          with zipfile.ZipFile(apk) as archive:
+              names = archive.namelist()
+              assert any(name.startswith("lib/arm64-v8a/") and name.endswith("/libpes17.so") for name in names), "missing ARM64 PES runtime"
+              assert any("ic_launcher" in name for name in names), "launcher icon resources missing"
+          print("APK contains the ARM64 PES runtime and launcher icon resources.")
+          PY
+
+      - name: Upload ARM64 debug APK
+        if: steps.native.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PES2017-Recompiled-ARM64-debug
+          path: vendor/pes2017-recomp/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
