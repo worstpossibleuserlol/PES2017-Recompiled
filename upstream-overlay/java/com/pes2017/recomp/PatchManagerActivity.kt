@@ -22,7 +22,7 @@ class PatchManagerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_patches)
-        findViewById<Button>(R.id.back_button).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.back_button).setOnClickListener { finish() }
         status = findViewById(R.id.patch_status)
         importButton = findViewById(R.id.patch_import)
         restoreButton = findViewById(R.id.patch_restore)
