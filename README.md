@@ -21,6 +21,10 @@ Android ARM64 is the intended deployment platform. The source platform and execu
 
 A PES 2017-specific Xbox 360 → Android ARM64 recompilation project already exists: [dzakyraf/pes2017-recomp](https://github.com/dzakyraf/pes2017-recomp). Its public documentation reports an XenonRecomp → C++ → Android NDK pipeline and partial on-device gameplay. See [docs/EXISTING_IMPLEMENTATION_AUDIT.md](docs/EXISTING_IMPLEMENTATION_AUDIT.md) for the reported progress, unresolved items, exact supported game edition, licensing implications, and the limits of what we independently verified. We have not forked, imported, built, or tested that code.
 
+## Android optimization
+
+See [docs/ANDROID_OPTIMIZATION_PLAN.md](docs/ANDROID_OPTIMIZATION_PLAN.md) for a staged plan covering repeatable profiling, graphics scaling, Mali Vulkan validation, CPU/recompiler tuning, memory/cache behavior, and frame pacing. It explicitly separates upstream-reported results from tests still required on Mali-G610. No optimization code has been imported or claimed as working.
+
 ## Upstream research
 
 See [docs/UPSTREAM_RESOURCES.md](docs/UPSTREAM_RESOURCES.md) for an assessment of Xenia and Xendroid+. They are valuable Xbox 360 and Android-emulation references, but an implementation based on either would be an **emulator port**, not a standalone PES-specific native recompile. No upstream code has been imported.
@@ -31,8 +35,9 @@ See [docs/UPSTREAM_RESOURCES.md](docs/UPSTREAM_RESOURCES.md) for an assessment o
 2. Audit its source, dependency revisions, licensing, and current issue/PR state.
 3. Verify the exact supported game executable and its region constraints.
 4. Run a reproducible Android ARM64 build and validate on a real device.
-5. Document gaps in rendering, audio, input, filesystem, threading, timing, and gameplay.
-6. Only then decide whether to contribute upstream, maintain a compliant derivative, or continue independent work.
+5. Establish repeatable performance baselines, then implement and measure optimizations.
+6. Document gaps in rendering, audio, input, filesystem, threading, timing, and gameplay.
+7. Only then decide whether to contribute upstream, maintain a compliant derivative, or continue independent work.
 
 ## Repository layout
 
@@ -41,6 +46,7 @@ See [docs/UPSTREAM_RESOURCES.md](docs/UPSTREAM_RESOURCES.md) for an assessment o
 - `docs/TESTING.md` — validation strategy.
 - `docs/UPSTREAM_RESOURCES.md` — external projects and integration assessment.
 - `docs/EXISTING_IMPLEMENTATION_AUDIT.md` — audit of the existing PES-specific Android recompilation project.
+- `docs/ANDROID_OPTIMIZATION_PLAN.md` — staged Android performance and stability plan.
 - `third_party/README.md` — dependency and licensing policy.
 
 ## Current verification
