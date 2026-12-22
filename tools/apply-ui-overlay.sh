@@ -60,4 +60,7 @@ while IFS= read -r -d '' source_file; do
   cmp -s "$source_file" "$destination" || fail "copy verification failed: $relative_path"
 done < <(find "$OVERLAY" -type f -print0)
 
-echo "PES 2017 matchday UI integrated into: $APP"
+# Apply project-owned source integrations to the pinned Android app checkout.
+python3 "$ROOT/tools/integrate-upstream-android.py" "$UPSTREAM"
+
+echo "PES 2017 matchday UI and optional Android features integrated into: $APP"
