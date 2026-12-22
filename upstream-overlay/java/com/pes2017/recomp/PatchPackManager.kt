@@ -44,7 +44,9 @@ internal object PatchPackManager {
             val count = active.optJSONArray("files")?.length() ?: 0
             return "Active patch: ${active.optString("name", "Unnamed")} ${active.optString("version")} · $count files. Restore originals before applying another pack."
         }
-        val game = File(Prefs(context).gameDirectory)
+        val gamePath = Prefs(context).gameDirectory
+        if (gamePath.isBlank()) return "Choose and install the supported game files before applying a patch pack."
+        val game = File(gamePath)
         return if (game.isDirectory) {
             "No patch pack is active. Import a compatible asset-only ZIP; originals will be backed up before files change."
         } else {
@@ -54,6 +56,7 @@ internal object PatchPackManager {
 
     fun apply(context: Context, uri: Uri): Result {
         val prefs = Prefs(context)
+        if (prefs.gameDirectory.isBlank()) return Result(false, "Choose and install the supported game files before applying a patch pack.")
         val gameRoot = try { File(prefs.gameDirectory).canonicalFile } catch (_: Exception) { return Result(false, "The installed game folder is unavailable.") }
         if (!gameRoot.isDirectory) return Result(false, "The installed game folder is unavailable.")
         if (activeFile(context).exists()) return Result(false, "Restore the active patch pack before applying another one.")
@@ -127,7 +130,7 @@ internal object PatchPackManager {
                             }
                         }
                     }
-                    val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
+                    val actualHash = digest.digest().joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
                     if (actualHash != expectedHash) throw IllegalArgumentException("SHA-256 check failed for $source.")
                     staged += Staged(source, target, stagedFile, actualHash)
                 }
