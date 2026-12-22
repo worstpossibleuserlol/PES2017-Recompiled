@@ -25,6 +25,16 @@ Audit target: `dzakyraf/pes2017-recomp`, branch `main`, source revision observed
 - The Medium preset starts at 75% scene scale, multisampling enabled, FSR enabled, 60 FPS cap, and thermal scaling enabled. These are upstream defaults, not validated optimal settings for every Mali-G610 device.
 - CPU and memory can reduce the GPU tier. The profile considers available memory and fast-core count; it does not prove compatibility or performance for a particular handset.
 
+### Public issue tracker: additional compatibility risks
+
+The upstream issue tracker currently contains reports that should shape our test matrix:
+
+- [Issue #71: black match screen on Mali-G57](https://github.com/dzakyraf/pes2017-recomp/issues/71) reports that the menu works but entering a match produces a black screen on an Itel P55 NFC with Mali-G57 and Vulkan 1.3. The reporter says lowering graphics settings and clearing the shader cache did not resolve it. This is a user report, not a confirmed root cause, but it means a menu-only Vulkan smoke test is insufficient.
+- [Issue #80: player models turn black at higher resolution scale](https://github.com/dzakyraf/pes2017-recomp/issues/80) reports a rendering regression in v0.2.0 when increasing resolution scale. High render scales need visual regression captures, not just FPS measurements.
+- [Issue #82: LSE atomics problem](https://github.com/dzakyraf/pes2017-recomp/issues/82) reports a device unable to run because it lacks LSE atomics. Upstream's `NativeBridge.kt` checks for `atomics`, `asimddp`, and `fphp` before loading the ARMv8.2-A library. A build for a wider CPU baseline would require a separately compiled and tested variant; simply bypassing the check would risk an illegal-instruction crash.
+
+These reports are not proof that the same faults affect Mali-G610 or this project's eventual build. They are concrete regression cases to account for before claiming broad Android compatibility.
+
 ### Frame generation
 
 - Upstream implements optical-flow-like interpolation using Vulkan compute passes, with scene and ball handling special cases.
@@ -37,8 +47,10 @@ Audit target: `dzakyraf/pes2017-recomp`, branch `main`, source revision observed
 2. Start from upstream's Medium tier only as a conservative initial profile, then run repeatable real-device tests before changing the defaults.
 3. Record GPU/driver identity, Vulkan extensions, supported formats, memory heaps, render scale, MSAA state, frame times, dropped frames, RSS and thermal status.
 4. Test depth formats, BC/ASTC fallback, shader compilation, descriptor limits, synchronization and swapchain behavior on Mali before claiming renderer compatibility.
-5. Benchmark frame generation separately from native 30/60 FPS. Keep it opt-in until the phone results demonstrate a net benefit.
-6. Do not import isolated performance patches from Adreno-only paths into the Mali path without evidence and a fallback.
+5. Add match-entry and live-match visual captures to the validation suite; include low and high render-scale comparisons.
+6. Keep the ARMv8.2-A CPU feature check. If broader CPU support is needed, compile a separate baseline variant and validate it instead of bypassing runtime checks.
+7. Benchmark frame generation separately from native 30/60 FPS. Keep it opt-in until the phone results demonstrate a net benefit.
+8. Do not import isolated performance patches from Adreno-only paths into the Mali path without evidence and a fallback.
 
 ## Evidence and limitations
 
@@ -53,6 +65,8 @@ Reviewed upstream files:
 - `runtime/gpu/vulkan/renderer.cpp`
 - `runtime/gpu/vulkan/pipeline.cpp`
 - `runtime/android/driver.cpp`
+- `runtime/android/perf.cpp`
+- `android/app/src/main/java/com/pes2017/recomp/NativeBridge.kt`
 - `android/app/src/main/java/com/pes2017/recomp/DeviceProfile.kt`
 - `build.sh`
 
