@@ -23,7 +23,7 @@ def fail(message: str) -> None:
 
 def replace_once(path: Path, old: str, new: str, label: str) -> None:
     text = path.read_text(encoding="utf-8")
-    if new in text and old not in text:
+    if new in text:
         return
     count = text.count(old)
     if count != 1:
