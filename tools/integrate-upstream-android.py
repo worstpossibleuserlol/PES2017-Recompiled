@@ -270,14 +270,14 @@ def main() -> None:
 
 
     # Add FusionHUD's toggle and layout picker next to the existing lightweight HUD levels.
-    fusion_hud_anchor = ```                </LinearLayout>
+    fusion_hud_anchor = '''                </LinearLayout>
 
                 <TextView
                     style="@style/SectionHeading"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/section_frame_rate" />```
-    fusion_hud_layout = ```                </LinearLayout>
+                    android:text="@string/section_frame_rate" />'''
+    fusion_hud_layout = '''                </LinearLayout>
 
                 <TextView
                     style="@style/SectionHeading"
@@ -325,7 +325,7 @@ def main() -> None:
                     style="@style/SectionHeading"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/section_frame_rate" />```
+                    android:text="@string/section_frame_rate" />'''
     replace_once(
         settings_layout,
         fusion_hud_anchor,
