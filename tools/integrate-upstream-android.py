@@ -268,6 +268,71 @@ def main() -> None:
         "Patch Manager button",
     )
 
+
+    # Add FusionHUD's toggle and layout picker next to the existing lightweight HUD levels.
+    fusion_hud_anchor = ```                </LinearLayout>
+
+                <TextView
+                    style="@style/SectionHeading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_frame_rate" />```
+    fusion_hud_layout = ```                </LinearLayout>
+
+                <TextView
+                    style="@style/SectionHeading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_fusion_hud" />
+
+                <LinearLayout style="@style/SettingGroup">
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/fusion_hud"
+                        style="@style/SettingSwitch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fusion_hud" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fusion_hud_hint" />
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fusion_hud_size_label" />
+
+                    <Spinner
+                        android:id="@+id/fusion_hud_size"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:spinnerMode="dropdown" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autoLink="web"
+                        android:text="@string/fusion_hud_credit" />
+
+                </LinearLayout>
+
+                <TextView
+                    style="@style/SectionHeading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_frame_rate" />```
+    replace_once(
+        settings_layout,
+        fusion_hud_anchor,
+        fusion_hud_layout,
+        "FusionHUD settings layout",
+    )
+
     # SettingsActivity already uses the same view_back_bar and landscape style.
     # Add the new screen to the manifest after its source file is copied.
     manifest = app / "src" / "main" / "AndroidManifest.xml"
