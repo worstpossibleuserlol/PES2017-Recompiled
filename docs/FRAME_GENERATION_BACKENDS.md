@@ -2,9 +2,9 @@
 
 ## Available in the pinned PES runtime
 
-The current upstream runtime provides its own Vulkan optical-flow frame-generation path. It is an **x2 path**: the game renders at 30 FPS and the presenter synthesizes one frame between each pair for a 60 Hz output. The existing Settings toggle and the `PES17_FRAMEGEN` option control this path. It is optional and can be turned off.
+The current upstream runtime provides its own Vulkan optical-flow frame-generation path. It is an **x2 path**: the game renders at 30 FPS and the presenter synthesizes one frame between each pair for a 60 Hz output. The existing Settings toggle and the `PES17_FRAMEGEN` option control this path. It is optional and can be turned off. During gameplay, the pause menu can create/remove the runtime's documented `framegen_off` file to suspend or resume the path live; the saved Settings switch remains the default for the next run. The renderer polls this override while running and still checks that the game is at half the display cadence before generating.
 
-Frame generation is not the same as native game simulation at the output rate. Generated frames can soften fast motion and may add latency or GPU work. Disable it if artifacts, heat, or input response are worse.
+Frame generation is not the same as native game simulation at the output rate. Generated frames can soften fast motion and may add latency or GPU work. Disable it if artifacts, heat, or input response are worse. The shareable in-game performance report includes the engine report's live `framegen:` status and made-frame counter when the native runtime exposes them. There is still only one available backend in this build: optical-flow x2; no x3/x4 or vendor-specific interpolation mode has been added.
 
 ## ZeroFG evaluation
 
