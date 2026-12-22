@@ -1043,13 +1043,13 @@ def main() -> None:
     }
 
     private fun sessionControllerDetails(): String {
-        val devices = android.view.InputDevice.getDeviceIds().mapNotNull { id ->
+        val devices = android.view.InputDevice.getDeviceIds().asSequence().mapNotNull { id ->
             val device = android.view.InputDevice.getDevice(id) ?: return@mapNotNull null
             val sources = device.sources
             val gamepad = sources and android.view.InputDevice.SOURCE_GAMEPAD == android.view.InputDevice.SOURCE_GAMEPAD
             val joystick = sources and android.view.InputDevice.SOURCE_JOYSTICK == android.view.InputDevice.SOURCE_JOYSTICK
             if (!device.isVirtual && (gamepad || joystick)) device.name else null
-        }.distinct()
+        }.distinct().toList()
         return if (devices.isEmpty()) {
             "No physical controller detected. Connect an Xbox 360-compatible Bluetooth or USB gamepad."
         } else {

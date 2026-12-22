@@ -78,7 +78,7 @@ internal class GameSessionPanel(
         val height = minOf(dp(520), resources.displayMetrics.heightPixels - dp(28)).coerceAtLeast(dp(250))
         addView(
             card,
-            LayoutParams(width, height, Gravity.CENTER),
+            FrameLayout.LayoutParams(width, height, Gravity.CENTER),
         )
 
         buildHeader()
