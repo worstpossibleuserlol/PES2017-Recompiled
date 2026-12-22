@@ -1,43 +1,50 @@
 # Technical status
 
-**Phase:** 1 — pinned upstream integration and Android UI validation  
-**Deployment intent:** Android ARM64  
-**Playable status in this repository:** Not independently verified; no APK produced by this project branch.
+**Phase:** 2 — Android utility integration and validation  
+**Deployment intent:** Android ARM64, landscape-only  
+**Playable status in this repository:** not independently verified; no release APK produced by this branch.
 
-## Facts established
+## Integrated source changes
 
-- This repository pins the existing PES 2017 Xbox 360 → Android ARM64 recompilation source as a Git submodule.
-- The upstream app contains an Android launcher, Kotlin activity wiring, install flow, settings, driver management and native runtime integration.
-- The upstream-supported input is the Xbox 360 Europe release's `default.xex`; other regions/platform editions must not be assumed compatible.
-- The branch contains a custom PES 2017 matchday resource overlay with landscape and portrait layouts.
-- The Android UI integration workflow applies the overlay to the pinned app source and compiles the Android launcher/resource pipeline.
-- No proprietary game executable, assets, symbols or user game data are committed here.
+- Pinned PES 2017 Xbox 360 → Android ARM64 app remains the base; upstream MainActivity, install flow, runtime loading, graphics settings, driver manager and gameplay are retained.
+- Original matchday launcher resources applied to the actual app source during the build.
+- All app activities are patched to fixed landscape orientation.
+- FusionHUD library pinned as a separate submodule; optional in-game overlay with six layouts, size/position/lock persistence, and app-fed periodic native FPS samples.
+- User-supplied data-only mod patch manager with manifest validation, per-payload SHA-256, path/extension checks, pre-apply backups and restore.
+- FusionHUD attribution is retained in source headers, project documentation and an in-app settings credits panel.
 
-## Required evidence before claiming a playable build
+## Existing upstream systems retained
 
-| Area | Required evidence | Gate |
+Device presets, render scaling, FSR, MSAA, built-in x2 frame generation, frame-rate cap, thermal/load scaling, shader prewarming/cache clear, saves backup/restore, touch/gamepad controls, driver screen, log/capture tools remain upstream-owned behavior.
+
+## Validation gates
+
+| Area | Required evidence | Current status |
 |---|---|---|
-| Source | Exact pinned upstream commit and dependency revisions | Reproducible checkout |
-| Android UI | Overlay contract checks and Gradle resource/Kotlin compilation | Launcher compiles |
-| Native runtime | Clean ARM64 native build from the pinned source | Native library builds |
-| Game data | Supported user-owned game input, hashed locally and not committed | Installer accepts input |
-| Device | Startup, install, match render, audio, input, saves and thermal behavior | Real-device validation |
-| Performance | Repeatable frame-time, memory and temperature measurements | Mali-G610 baseline |
+| Submodules | Both exact pinned commits checked out recursively | CI check |
+| Resource overlay | Launcher ID/string/style checks and file copy verification | CI check |
+| Feature integration | Manifest/layout/source anchors and module/dependency wiring | CI check |
+| Kotlin/resources | Gradle compile of app and FusionHUD dependency | CI check |
+| Native runtime | Clean ARM64 native build | Not yet run |
+| Game data | Supported user-owned Europe default.xex, hashed locally | Not supplied/analysed here |
+| Device | Startup, install, match render, audio, input, saves, patch restore, HUD interaction | Not run |
+| Performance | Repeatable frame-time, memory, temperature and latency measurements on Mali-G610 | Not run |
 
-## Non-negotiable distinction
+## Frame-generation boundary
 
-A launcher or UI compiling successfully does not prove that the native runtime builds or that a match is playable. Do not report a successful APK, native build, or gameplay test without the corresponding evidence.
+The pinned runtime currently exposes its own optional optical-flow x2 path. ZeroFG is not enabled as a setting; it requires host Vulkan presenter, synchronization and swapchain integration plus device-level validation. Do not report unsupported x3/x4 or vendor neural paths as available.
 
 ## Current blockers
 
-1. No APK from this repository branch has been packaged or installed.
-2. No clean native build has been completed from the pinned source in this environment.
-3. No supported game input has been analyzed or supplied to the build process.
-4. No physical-device gameplay validation or Mali-G610 profiling has been performed.
+1. Android/Kotlin integration workflow must complete successfully for the current feature commit.
+2. Native ARM64 runtime build and packaging have not been reproduced by this top-level project.
+3. No supported game input has been analyzed or used for a native build.
+4. No physical-device launch, gameplay, patch rollback or FusionHUD interaction test has been performed.
+5. Mali-G610 performance and frame-generation latency/thermal costs are unknown.
 
 ## Next engineering actions
 
-1. Run and inspect the Android UI integration workflow.
-2. Reproduce the ARM64 native build using the exact supported input and upstream build procedure.
-3. Verify match rendering, sound, input and saves on a real device.
-4. Establish the Mali-G610 performance baseline before tuning.
+1. Fix any integration or compile failures surfaced by CI.
+2. Validate app install, orientation, Settings persistence, FusionHUD interactions and data-patch rollback on a physical device.
+3. Reproduce the native ARM64 build using the supported input without committing proprietary bytes.
+4. Measure baseline rendering and frame pacing before adding additional renderer-level frame-generation backends.
