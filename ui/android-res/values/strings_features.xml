@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="section_fusion_hud">FusionHUD overlay</string>
+    <string name="fusion_hud">Enable FusionHUD</string>
+    <string name="fusion_hud_hint">Optional in-game performance overlay with FPS, frame-time lows, CPU/GPU load, temperatures, memory and battery readings. It replaces the simple built-in HUD while enabled. Tap the overlay to cycle size, drag to move it, and long-press to lock it.</string>
+    <string name="fusion_hud_size_label">Overlay layout</string>
+    <string name="fusion_hud_credit">FusionHUD © The412Banner — https://github.com/The412Banner/FusionHUD. Licensed under GPL-3.0 with an additional §7(b) attribution requirement.</string>
+    <string-array name="fusion_hud_sizes">
+        <item>Full</item>
+        <item>Tiles</item>
+        <item>Pill</item>
+        <item>Minimal</item>
+        <item>Mega</item>
+        <item>Bar</item>
+    </string-array>
+
+    <string name="section_patches">Game patches</string>
+    <string name="manage_patches">Manage data patches</string>
+    <string name="patch_title">GAME PATCH MANAGER</string>
+    <string name="patch_import">Import &amp; apply a patch ZIP</string>
+    <string name="patch_restore">Restore original game files</string>
+    <string name="patch_restore_title">Restore original files?</string>
+    <string name="patch_restore_confirm">The files changed by the active patch pack will be restored from the backups made before installation. New files from the pack will be removed.</string>
+    <string name="patch_safety">Data-only patch packs are supported. Each file is checked against its SHA-256 and staged before installation. Original files are backed up and can be restored. Executables, libraries and default.xex are blocked. Only one patch pack can be active at a time; restore it before applying another.</string>
+    <string name="patch_manifest_help">A ZIP must contain patch.json at its root and each declared payload file. Every file entry requires source, target and sha256.</string>
+</resources>
