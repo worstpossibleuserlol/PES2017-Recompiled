@@ -86,12 +86,15 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
-            {
-              echo "## APK not emitted"
-              echo
-              echo "The Android UI/Kotlin source check passed, but the generated PPC guest sources are absent."
-              echo "A full native ARM64 APK requires the generated `ppc/` translation units from the legally supplied, supported PES 2017 Xbox 360 executable."
-            } >> "$GITHUB_STEP_SUMMARY"
+            cat <<'SUMMARY' >> "$GITHUB_STEP_SUMMARY"
+## APK not emitted
+
+The Android UI/Kotlin source check passed, but the generated PPC guest sources are absent.
+
+A full native ARM64 APK requires the generated `ppc/` translation units from the supported PES 2017 Xbox 360 executable supplied by the user.
+
+This workflow did not build or upload an APK.
+SUMMARY
           fi
 
       - name: Build ARM64 debug APK
