@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the genuine Europe/PAL ARM64 recompilation from the user's own Xbox 360 ISO.
-# No game data or generated PPC translations are written into the repository.
+# Game inputs and generated PPC files stay ignored in the upstream submodule working tree; never commit them.
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
