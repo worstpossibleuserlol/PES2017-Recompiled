@@ -37,7 +37,9 @@ ISO="$(realpath "$ISO_INPUT")"
 [[ -f "$ISO" ]] || fail "ISO not found: $ISO"
 [[ -s "$ISO" ]] || fail "ISO is empty"
 command -v extract-xiso >/dev/null || fail "extract-xiso is required to unpack the Xbox 360 ISO"
-command -v sha256sum >/dev/null || fail "sha256sum is required"
+if ! command -v sha256sum >/dev/null && ! command -v shasum >/dev/null; then
+  fail "sha256sum or shasum is required"
+fi
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/pes17-iso.XXXXXX")"
 cleanup() { rm -rf "$WORK"; }
@@ -63,7 +65,11 @@ fi
 
 XEX="${XEX_CANDIDATES[0]}"
 GAME_DIR="$(dirname "$XEX")"
-ACTUAL_XEX_SHA256="$(sha256sum "$XEX" | awk '{print tolower($1)}')"
+if command -v sha256sum >/dev/null; then
+  ACTUAL_XEX_SHA256="$(sha256sum "$XEX" | awk '{print tolower($1)}')"
+else
+  ACTUAL_XEX_SHA256="$(shasum -a 256 "$XEX" | awk '{print tolower($1)}')"
+fi
 
 echo
 echo "ISO:                 $ISO"
@@ -113,7 +119,11 @@ mkdir -p "$PREBUILT/arm64-v8a"
 mkdir -p "$UPSTREAM/pes"
 cp "$XEX" "$UPSTREAM/pes/default.xex"
 rm -f "$UPSTREAM/pes/default.pe"
-STAGED_XEX_SHA256="$(sha256sum "$UPSTREAM/pes/default.xex" | awk '{print tolower($1)}')"
+if command -v sha256sum >/dev/null; then
+  STAGED_XEX_SHA256="$(sha256sum "$UPSTREAM/pes/default.xex" | awk '{print tolower($1)}')"
+else
+  STAGED_XEX_SHA256="$(shasum -a 256 "$UPSTREAM/pes/default.xex" | awk '{print tolower($1)}')"
+fi
 [[ "$STAGED_XEX_SHA256" == "$EXPECTED_XEX_SHA256" ]] || fail "staged executable hash changed unexpectedly"
 
 echo "==> Applying the project UI and Android feature integration"
