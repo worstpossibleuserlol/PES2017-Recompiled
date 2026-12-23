@@ -8,6 +8,7 @@ on:
       - "upstream-overlay/**"
       - "tools/apply-ui-overlay.sh"
       - "tools/build-from-europe-iso.sh"
+      - "tools/build-from-iso.sh"
       - "tools/integrate-upstream-android.py"
       - "vendor/fusionhud"
       - ".github/workflows/android-ui-integration.yml"
@@ -17,6 +18,8 @@ on:
       - "ui/android-res/**"
       - "upstream-overlay/**"
       - "tools/apply-ui-overlay.sh"
+      - "tools/build-from-europe-iso.sh"
+      - "tools/build-from-iso.sh"
       - "tools/integrate-upstream-android.py"
       - "vendor/fusionhud"
       - ".github/workflows/android-ui-integration.yml"
@@ -54,8 +57,8 @@ jobs:
       - name: Install compile SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1"
 
-      - name: Validate Europe ISO build entry point
-        run: bash -n tools/build-from-europe-iso.sh
+      - name: Validate ISO build entry points
+        run: bash -n tools/build-from-iso.sh && bash -n tools/build-from-europe-iso.sh
 
       - name: Integrate matchday UI into Android app source
         run: ./tools/apply-ui-overlay.sh
