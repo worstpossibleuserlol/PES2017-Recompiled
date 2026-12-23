@@ -48,7 +48,7 @@ The extracted ISO and temporary prebuilt library are held in a temporary directo
 ## Host requirements
 
 - Linux or macOS shell environment.
-- `extract-xiso`, `sha256sum`, `file`, CMake, Ninja, Clang/Clang++, Python 3 and JDK 17.
+- `extract-xiso`, `sha256sum` (or macOS `shasum`), `file`, CMake, Ninja, Clang/Clang++, Python 3 and JDK 17.
 - Android SDK platform 35 and Android NDK 28.2 (or `ANDROID_NDK_HOME` pointing to a compatible NDK).
 - Enough free disk space for the ISO extraction, generated PPC C++ and native build output. The first recompilation is large and can take a substantial amount of time.
 - Your own Xbox 360 game disc image.
