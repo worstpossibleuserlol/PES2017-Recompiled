@@ -29,6 +29,7 @@ command -v ninja >/dev/null || fail "ninja is required"
 command -v clang >/dev/null || fail "clang is required"
 command -v clang++ >/dev/null || fail "clang++ is required"
 command -v python3 >/dev/null || fail "python3 is required"
+command -v file >/dev/null || fail "file is required"
 command -v java >/dev/null || fail "JDK 17 is required"
 
 # Confirm that the exact upstream commits this integration was written for are checked out.
