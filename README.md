@@ -46,14 +46,14 @@ The PES-specific source project is [dzakyraf/pes2017-recomp](https://github.com/
 
 The upstream runtime is the actual game engine for this project, not a reference or a replacement implementation. The repository pins `dzakyraf/pes2017-recomp` and applies the project-owned Android UI/features on top of its Android app.
 
-**Build the native ARM64 APK from your own Europe/PAL Xbox 360 ISO:**
+**Inspect and build from your own Xbox 360 ISO (including multi-region-labelled images):**
 
 ~~~bash
 git submodule update --init --recursive
-./tools/build-from-europe-iso.sh /absolute/path/to/your/PES-2017-Europe.iso
+./tools/build-from-iso.sh --inspect "/absolute/path/to/Pro Evolution Soccer 2017 (USA, Europe) (En,Mx,Cl,Ar).iso"\n# If the reported SHA-256 is the supported Europe/PAL executable:\n./tools/build-from-iso.sh "/absolute/path/to/Pro Evolution Soccer 2017 (USA, Europe) (En,Mx,Cl,Ar).iso"
 ~~~
 
-The script extracts the ISO, verifies the exact European `default.xex` SHA-256 expected by the pinned upstream runtime, rejects other regions/versions, runs the upstream PPC generation and native ARM64 build, then packages the resulting `libpes17.so` into the Android app. It requires `extract-xiso`, CMake, Ninja, Clang, Python 3, JDK 17, Android SDK 35 and NDK 28.2. Full instructions and the output APK path are in [docs/APK_BUILD_REQUIREMENTS.md](docs/APK_BUILD_REQUIREMENTS.md).
+The script ignores the ISO filename, extracts it, locates `default.xex`, and checks its SHA-256 against the exact Europe/PAL executable expected by the pinned upstream runtime. The inspection mode reports the hash without building. A different executable needs its own recompiler profile; it is not made compatible by changing the allowlist. Full instructions are in [docs/APK_BUILD_REQUIREMENTS.md](docs/APK_BUILD_REQUIREMENTS.md). It requires `extract-xiso`, CMake, Ninja, Clang, Python 3, JDK 17, Android SDK 35 and NDK 28.2. Full instructions and the output APK path are in [docs/APK_BUILD_REQUIREMENTS.md](docs/APK_BUILD_REQUIREMENTS.md).
 
 The normal GitHub Actions workflow validates the Android source integration and the ISO build script's shell syntax. It does not receive or store the user's ISO. Game data and generated PPC translations remain outside version control.
 
