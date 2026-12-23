@@ -21,7 +21,7 @@ The script:
 6. Packages that library through the upstream Gradle app using its documented `prebuiltNative` path.
 7. inspects the APK and requires exactly `lib/arm64-v8a/libpes17.so` plus launcher icon resources.
 
-The extracted game files and temporary prebuilt library are held in a temporary directory and removed on exit. The ISO, executable and generated PPC translations are not added to Git. The resulting debug APK remains at:
+The extracted ISO contents and temporary prebuilt library are held in a temporary directory and removed on exit. The verified `default.xex`, decoded PE, generated PPC sources and native build output remain in the upstream submodule's ignored working tree so subsequent builds can reuse them; they are not tracked or committed to Git. The resulting debug APK remains at:
 
 `vendor/pes2017-recomp/android/app/build/outputs/apk/debug/app-debug.apk`
 
