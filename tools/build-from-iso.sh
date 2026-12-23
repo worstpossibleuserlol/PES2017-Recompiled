@@ -48,7 +48,7 @@ mkdir -p "$EXTRACT_DIR"
 echo "==> Extracting the supplied Xbox 360 ISO"
 extract-xiso -x -d "$EXTRACT_DIR" "$ISO"
 
-mapfile -d '' XEX_CANDIDATES < <(find "$EXTRACT_DIR" -type f -iname 'default.xex' -print0)
+XEX_CANDIDATES=()\nwhile IFS= read -r -d '' candidate; do\n  XEX_CANDIDATES+=("$candidate")\ndone < <(find "$EXTRACT_DIR" -type f -iname 'default.xex' -print0)
 if [[ ${#XEX_CANDIDATES[@]} -eq 0 ]]; then
   fail "ISO does not contain a default.xex"
 fi
