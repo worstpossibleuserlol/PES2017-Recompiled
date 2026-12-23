@@ -61,6 +61,15 @@ if [[ "$ACTUAL_XEX_SHA256" != "$EXPECTED_XEX_SHA256" ]]; then
 fi
 echo "Verified Europe/PAL executable: $ACTUAL_XEX_SHA256"
 
+# build.sh reuses pes/default.xex and pes/default.pe when they already exist.
+# Stage the just-verified executable explicitly and invalidate any cached PE so
+# a previous build from another region/version cannot leak into this build.
+mkdir -p "$UPSTREAM/pes"
+cp "$XEX" "$UPSTREAM/pes/default.xex"
+rm -f "$UPSTREAM/pes/default.pe"
+STAGED_XEX_SHA256="$(sha256sum "$UPSTREAM/pes/default.xex" | awk '{print tolower($1)}')"
+[[ "$STAGED_XEX_SHA256" == "$EXPECTED_XEX_SHA256" ]] || fail "staged executable hash changed unexpectedly"
+
 echo "==> Applying the project UI and Android feature integration"
 "$ROOT/tools/apply-ui-overlay.sh"
 
