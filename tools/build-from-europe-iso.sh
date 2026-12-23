@@ -19,7 +19,7 @@ fail() { echo "error: $*" >&2; exit 1; }
 ISO="$(realpath "$1")"
 [[ -f "$ISO" ]] || fail "ISO not found: $ISO"
 [[ -s "$ISO" ]] || fail "ISO is empty"
-[[ -d "$UPSTREAM/.git" ]] || fail "initialize submodules first: git submodule update --init --recursive"
+[[ -e "$UPSTREAM/.git" ]] || fail "initialize submodules first: git submodule update --init --recursive"
 [[ -x "$UPSTREAM/build.sh" ]] || fail "upstream build.sh is missing or not executable"
 [[ -x "$ANDROID/gradlew" ]] || fail "upstream Gradle wrapper is missing"
 command -v extract-xiso >/dev/null || fail "extract-xiso is required to unpack the Xbox 360 ISO"
