@@ -44,16 +44,26 @@ The PES-specific source project is [dzakyraf/pes2017-recomp](https://github.com/
 
 ## Build integration
 
-The repository's .github/workflows/android-ui-integration.yml checks out both pinned submodules, applies ui/android-res/, patches the checked-out upstream app using tools/integrate-upstream-android.py, then compiles the Android app and FusionHUD dependency. The source integration script fails closed if the pinned revisions or expected code anchors change.
+The upstream runtime is the actual game engine for this project, not a reference or a replacement implementation. The repository pins `dzakyraf/pes2017-recomp` and applies the project-owned Android UI/features on top of its Android app.
 
-For local development, initialize submodules and run:
+**Build the native ARM64 APK from your own Europe/PAL Xbox 360 ISO:**
 
 ~~~bash
 git submodule update --init --recursive
+./tools/build-from-europe-iso.sh /absolute/path/to/your/PES-2017-Europe.iso
+~~~
+
+The script extracts the ISO, verifies the exact European `default.xex` SHA-256 expected by the pinned upstream runtime, rejects other regions/versions, runs the upstream PPC generation and native ARM64 build, then packages the resulting `libpes17.so` into the Android app. It requires `extract-xiso`, CMake, Ninja, Clang, Python 3, JDK 17, Android SDK 35 and NDK 28.2. Full instructions and the output APK path are in [docs/APK_BUILD_REQUIREMENTS.md](docs/APK_BUILD_REQUIREMENTS.md).
+
+The normal GitHub Actions workflow validates the Android source integration and the ISO build script's shell syntax. It does not receive or store the user's ISO. Game data and generated PPC translations remain outside version control.
+
+For UI-only local development, run:
+
+~~~bash
 ./tools/apply-ui-overlay.sh
 ~~~
 
-The script modifies only the local working tree under vendor/pes2017-recomp; it does not push changes to the upstream repository.
+The overlay modifies only the local working tree under `vendor/pes2017-recomp`; it does not push changes to the upstream repository.
 
 ## Repository layout
 
