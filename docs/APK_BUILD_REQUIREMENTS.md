@@ -1,14 +1,40 @@
 # APK build requirements
 
-The Android UI integration workflow now performs two separate checks:
+## Native build path
 
-1. It applies the pinned Android overlay and compiles the Android resources and Kotlin sources.
-2. It builds and uploads an ARM64 debug APK only when the native PPC guest translation units are present.
+The repository now has a single end-to-end local build entry point:
 
-The second gate is intentional. This repository does not contain the proprietary PES 2017 Xbox 360 executable or the generated `ppc/` C++ translation units. The pinned native CMake project refuses to build `libpes17.so` when `ppc/` is empty. Packaging a launcher with a fake or missing native library would produce an APK that cannot run the game, so the workflow does not publish one.
+```bash
+git submodule update --init --recursive
+./tools/build-from-europe-iso.sh /absolute/path/to/your/PES-2017-Europe.iso
+```
 
-To complete a native build, the project owner must generate the translation units from their own legally obtained, supported PES 2017 Xbox 360 `default.xex` using the pinned upstream build process. The project documentation identifies the supported Europe edition and the expected executable hash. The game executable and generated copyrighted output must not be committed to this public repository.
+It uses the pinned upstream project at `vendor/pes2017-recomp`; it does not recreate or substitute the runtime.
 
-When the generated sources are available in the build checkout, the workflow runs ` :app:assembleDebug `, verifies that the APK contains `lib/arm64-v8a/libpes17.so` and the launcher icon resources, then uploads `PES2017-Recompiled-ARM64-debug` as a GitHub Actions artifact.
+The script:
 
-A successful UI/Kotlin check alone is not an APK build, and an APK build alone is not proof of successful gameplay. Real-device startup, graphics, controls, pause/resume, audio, driver and save tests remain outstanding.
+1. Extracts the supplied Xbox 360 ISO with `extract-xiso`.
+2. hashes the extracted `default.xex` and accepts only the exact Europe/PAL executable expected by upstream: `b914ec9a1abb3a9b42a64255b6aa8ff27312da126f7c18f8c880106b832779e6`.
+3. Rejects any other executable before generating code or building.
+4. Applies the project-owned Android UI and feature integration.
+5. Runs the upstream `build.sh` to generate the game-specific PPC C++ and compile the real ARM64 `libpes17.so`.
+6. Packages that library through the upstream Gradle app using its documented `prebuiltNative` path.
+7. inspects the APK and requires exactly `lib/arm64-v8a/libpes17.so` plus launcher icon resources.
+
+The extracted game files and temporary prebuilt library are held in a temporary directory and removed on exit. The ISO, executable and generated PPC translations are not added to Git. The resulting debug APK remains at:
+
+`vendor/pes2017-recomp/android/app/build/outputs/apk/debug/app-debug.apk`
+
+## Host requirements
+
+- Linux or macOS shell environment.
+- `extract-xiso`, `sha256sum`, `file`, CMake, Ninja, Clang/Clang++, Python 3 and JDK 17.
+- Android SDK platform 35 and Android NDK 28.2 (or `ANDROID_NDK_HOME` pointing to a compatible NDK).
+- Enough free disk space for the ISO extraction, generated PPC C++ and native build output. The first recompilation is large and can take a substantial amount of time.
+- Your own compatible Europe/PAL Xbox 360 disc image.
+
+## CI boundary
+
+The regular GitHub Actions workflow checks out the pinned submodules, applies the Android overlay, and compiles Android/Kotlin sources. It does not upload or process a proprietary ISO. The full native build is intentionally run locally from the user's own ISO rather than placing game data in a public CI workspace.
+
+A successful APK package check is not proof of playable gameplay. Startup, match rendering, audio, input, saves, driver handling, and performance still require device validation.
