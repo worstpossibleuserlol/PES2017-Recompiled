@@ -50,10 +50,12 @@ The upstream runtime is the actual game engine for this project, not a reference
 
 ~~~bash
 git submodule update --init --recursive
-./tools/build-from-iso.sh --inspect "/absolute/path/to/Pro Evolution Soccer 2017 (USA, Europe) (En,Mx,Cl,Ar).iso"\n# If the reported SHA-256 is the supported Europe/PAL executable:\n./tools/build-from-iso.sh "/absolute/path/to/Pro Evolution Soccer 2017 (USA, Europe) (En,Mx,Cl,Ar).iso"
+./tools/build-from-iso.sh --inspect "/absolute/path/to/Pro Evolution Soccer 2017 (USA, Europe) (En,Mx,Cl,Ar).iso"
+# If the reported SHA-256 is the supported Europe/PAL executable:
+./tools/build-from-iso.sh "/absolute/path/to/Pro Evolution Soccer 2017 (USA, Europe) (En,Mx,Cl,Ar).iso"
 ~~~
 
-The script ignores the ISO filename, extracts it, locates `default.xex`, and checks its SHA-256 against the exact Europe/PAL executable expected by the pinned upstream runtime. The inspection mode reports the hash without building. A different executable needs its own recompiler profile; it is not made compatible by changing the allowlist. Full instructions are in [docs/APK_BUILD_REQUIREMENTS.md](docs/APK_BUILD_REQUIREMENTS.md). It requires `extract-xiso`, CMake, Ninja, Clang, Python 3, JDK 17, Android SDK 35 and NDK 28.2. Full instructions and the output APK path are in [docs/APK_BUILD_REQUIREMENTS.md](docs/APK_BUILD_REQUIREMENTS.md).
+The script ignores the ISO filename, extracts it, locates `default.xex`, and checks its SHA-256 against the exact Europe/PAL executable expected by the pinned upstream runtime. The inspection mode reports the hash without building. A different executable needs its own recompiler profile; it is not made compatible by changing the allowlist. It requires `extract-xiso`, CMake, Ninja, Clang, Python 3, JDK 17, Android SDK 35 and NDK 28.2. Full instructions and the output APK path are in [docs/APK_BUILD_REQUIREMENTS.md](docs/APK_BUILD_REQUIREMENTS.md).
 
 The normal GitHub Actions workflow validates the Android source integration and the ISO build script's shell syntax. It does not receive or store the user's ISO. Game data and generated PPC translations remain outside version control.
 
